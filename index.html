@@ -1,0 +1,2279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KIRA Sentinel — أمن ومراقبة</title>
+<meta name="description" content="KIRA Sentinel: لوحة أمان شخصية تفحص تسريبات كلمات السر عبر HIBP بدون مفاتيح، تقيّم قوة كلمات السر، وتتابع قائمة تحقق الأمان بدرجة ورادار نقاط ضعف — كل شيء محلي في المتصفح.">
+<meta name="theme-color" content="#07050d">
+<meta property="og:title" content="KIRA Sentinel — أمن ومراقبة">
+<meta property="og:description" content="لوحة أمان شخصية: فحص التسريبات بـ HIBP k-anonymity، تقييم كلمات السر، وقائمة تحقق بدرجة ورادار نقاط ضعف.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237c3aed'/%3E%3Cpath d='M16 6l7 3v6c0 5-3 8-7 11-4-3-7-6-7-11V9l7-3z' fill='%23fff' opacity='.95'/%3E%3Cpath d='M12.6 16.2l2.3 2.3 4.4-4.6' stroke='%237c3aed' stroke-width='2.1' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>/* ============ KIRA Sentinel — design system ============ */
+:root{
+  --bg:#07050d;
+  --bg-glow-1:rgba(139,92,246,.42);
+  --bg-glow-2:rgba(88,28,135,.42);
+  --bg-glow-3:rgba(168,85,247,.20);
+  --win:rgba(13,9,26,.90);
+  --panel:linear-gradient(180deg,rgba(34,25,58,.94),rgba(17,12,32,.96));
+  --panel-flat:#110c20;
+  --panel-2:rgba(255,255,255,.035);
+  --line:rgba(158,128,255,.20);
+  --line-2:rgba(255,255,255,.055);
+  --txt:#efeaff;
+  --txt-2:#a89fc6;
+  --txt-3:#6d648c;
+  --purple:#a855f7;
+  --purple-2:#7c3aed;
+  --purple-3:#c084fc;
+  --crit:#f43f5e;
+  --high:#f97316;
+  --med:#eab308;
+  --low:#38bdf8;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 24px 60px -24px rgba(0,0,0,.9), 0 2px 0 rgba(255,255,255,.03) inset;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme="light"]{
+  --bg:#f2eefb;
+  --bg-glow-1:rgba(168,85,247,.18);
+  --bg-glow-2:rgba(124,58,237,.14);
+  --bg-glow-3:rgba(168,85,247,.1);
+  --win:rgba(255,255,255,.92);
+  --panel:linear-gradient(180deg,#ffffff,#fbf9ff);
+  --panel-flat:#ffffff;
+  --panel-2:rgba(88,28,135,.045);
+  --line:rgba(109,40,217,.16);
+  --line-2:rgba(24,10,50,.07);
+  --txt:#1b1030;
+  --txt-2:#5b5177;
+  --txt-3:#8b81a6;
+  --shadow:0 24px 50px -30px rgba(60,20,120,.45);
+}
+
+[data-theme="light"] .score-status.s-bad{color:#9f1239;background:rgba(244,63,94,.10);border-color:rgba(244,63,94,.28)}
+[data-theme="light"] .score-status.s-mid{color:#854d0e;background:rgba(234,179,8,.14);border-color:rgba(234,179,8,.3)}
+[data-theme="light"] .score-status.s-ok{color:#166534;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.28)}
+[data-theme="light"] .badge.ok{color:#166534;background:rgba(34,197,94,.12)}
+[data-theme="light"] .badge.warn{color:#854d0e;background:rgba(234,179,8,.14)}
+[data-theme="light"] .badge.danger{color:#9f1239;background:rgba(244,63,94,.11)}
+[data-theme="light"] .badge.info{color:#5b21b6;background:rgba(168,85,247,.11)}
+[data-theme="light"] .delta.up{color:#9f1239;background:rgba(244,63,94,.11)}
+[data-theme="light"] .delta.down{color:#166534;background:rgba(34,197,94,.12)}
+[data-theme="light"] .sevtag.critical{color:#9f1239;background:rgba(244,63,94,.11)}
+[data-theme="light"] .sevtag.high{color:#9a3412;background:rgba(249,115,22,.12)}
+[data-theme="light"] .sevtag.medium{color:#854d0e;background:rgba(234,179,8,.14)}
+[data-theme="light"] .sevtag.low{color:#075985;background:rgba(56,189,248,.14)}
+[data-theme="light"] .result.safe{background:rgba(34,197,94,.07)}
+[data-theme="light"] .result.safe .result-h{color:#166534}
+[data-theme="light"] .result.bad .result-h{color:#9f1239}
+[data-theme="light"] .result.err .result-h{color:#854d0e}
+[data-theme="light"] .btn-ghost{background:#fff}
+[data-theme="light"] .rail{background:linear-gradient(180deg,rgba(168,85,247,.07),transparent 40%)}
+[data-theme="light"] .card{box-shadow:0 10px 26px -22px rgba(60,20,120,.6)}
+[data-theme="light"] .gauge svg{filter:none}
+[data-theme="light"] .chart-box line{stroke:rgba(24,10,50,.10)}
+[data-theme="light"] .gauge svg circle:first-of-type{stroke:rgba(24,10,50,.09)}
+[data-theme="light"] .chip-ring svg circle:first-child{stroke:rgba(24,10,50,.12)}
+[data-theme="light"] .donut svg circle{opacity:1}
+[data-theme="light"] .cb{background:#fff}
+[data-theme="light"] .slider{background:rgba(24,10,50,.14)}
+[data-theme="light"] .meter{background:rgba(24,10,50,.1)}
+[data-theme="light"] .chip{background:#fff}
+[data-theme="light"] .tog{background:#fff}
+[data-theme="light"] .tog input{background:rgba(24,10,50,.18)}
+[data-theme="light"] .toast{box-shadow:0 18px 40px -18px rgba(60,20,120,.5)}
+[data-theme="light"] .modal-bg{background:rgba(40,20,70,.35)}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:'Cairo','Segoe UI',system-ui,-apple-system,'Noto Sans Arabic',sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(1100px 620px at 88% -12%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(900px 520px at -6% 6%, var(--bg-glow-2), transparent 58%),
+    radial-gradient(820px 700px at 46% 116%, var(--bg-glow-3), transparent 60%),
+    radial-gradient(520px 420px at 62% 42%, rgba(124,58,237,.10), transparent 70%);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(168,85,247,.10) 1px, transparent 1px);
+  background-size:22px 22px;
+  mask-image:radial-gradient(circle at 50% 30%, #000 30%, transparent 78%);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--purple-3);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(168,85,247,.35)}
+:focus-visible{outline:2px solid var(--purple);outline-offset:2px;border-radius:8px}
+
+/* scrollbars */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-thumb{background:rgba(168,85,247,.28);border-radius:99px;border:3px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-track{background:transparent}
+
+/* ============ app window ============ */
+.app{
+  position:relative;z-index:1;
+  display:grid;
+  grid-template-columns:74px minmax(0,1fr);
+  gap:0;
+  max-width:1560px;
+  margin:20px auto;
+  min-height:calc(100vh - 40px);
+  background:var(--win);
+  border:1px solid var(--line);
+  border-radius:26px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(22px) saturate(130%);
+  overflow:hidden;
+}
+.app::before{
+  content:'';position:absolute;inset:0 0 auto;height:180px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(168,85,247,.10),transparent);
+  border-radius:26px 26px 0 0;
+}
+
+/* ---- rail ---- */
+.rail{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:18px 0 14px;
+  border-left:1px solid var(--line-2);
+  background:linear-gradient(180deg,rgba(168,85,247,.06),transparent 40%);
+}
+.rail-btn{
+  position:relative;width:44px;height:44px;display:grid;place-items:center;
+  border-radius:13px;color:var(--txt-3);transition:.18s;
+}
+.rail-btn svg{width:19px;height:19px}
+.rail-btn:hover{color:var(--txt);background:var(--panel-2)}
+.rail-btn.on{color:#fff;background:linear-gradient(160deg,rgba(168,85,247,.9),rgba(109,40,217,.85));box-shadow:0 8px 22px -8px rgba(168,85,247,.85)}
+.rail-btn.on::before{
+  content:'';position:absolute;inset-inline-end:-18px;top:50%;transform:translateY(-50%);
+  width:3px;height:20px;border-radius:99px;background:var(--purple-3);
+}
+.rail-sep{width:26px;height:1px;background:var(--line-2);margin:8px 0}
+.rail-spacer{flex:1}
+.rail-avatar{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(160deg,#a855f7,#5b21b6);font-weight:800;font-size:13px;color:#fff;
+  border:1px solid rgba(255,255,255,.18);
+}
+
+/* ---- shell ---- */
+.shell{display:flex;flex-direction:column;min-width:0}
+
+.topbar{
+  display:flex;align-items:center;gap:14px;
+  padding:11px 18px;
+  border-bottom:1px solid var(--line-2);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;
+  background:linear-gradient(150deg,#c084fc,#7c3aed 60%,#4c1d95);
+  box-shadow:0 6px 18px -8px rgba(168,85,247,.9),0 0 0 1px rgba(255,255,255,.14) inset}
+.brand-mark svg{width:17px;height:17px;color:#fff}
+.brand-name{font-weight:800;font-size:15px;letter-spacing:.2px;white-space:nowrap}
+.brand-name sup{font-size:8px;color:var(--txt-3);font-weight:700;margin-inline-start:1px}
+.topbar-mid{flex:1;display:flex;justify-content:center}
+.score-chip{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 8px 6px 14px;border:1px solid var(--line);border-radius:99px;
+  background:var(--panel-2);font-size:12px;color:var(--txt-2);
+}
+.score-chip b{color:var(--txt);font-size:13px}
+.score-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.score-chip .dot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.score-chip .dot.bad{background:var(--crit);box-shadow:0 0 10px var(--crit)}
+.chip-ring{width:26px;height:26px}
+.topbar-right{display:flex;align-items:center;gap:4px}
+.icon-btn{
+  width:36px;height:36px;display:grid;place-items:center;border-radius:11px;color:var(--txt-2);transition:.16s;
+}
+.icon-btn:hover{color:var(--txt);background:var(--panel-2)}
+.icon-btn svg{width:17px;height:17px}
+
+/* ---- views ---- */
+.views{flex:1;min-width:0;padding:13px 16px 2px;overflow:visible}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---- dashboard grid ---- */
+.dash{display:grid;grid-template-columns:296px minmax(0,1fr) 292px;gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ---- card ---- */
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:0 14px 34px -26px rgba(0,0,0,.9);
+  overflow:hidden;
+}
+.card-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.025),transparent)}
+.card-h .ci{width:16px;height:16px;color:var(--purple-3);flex:none}
+.card-h h3{margin:0;font-size:12.5px;font-weight:700;color:var(--txt);letter-spacing:.1px}
+.card-h .sub{font-size:11px;color:var(--txt-3);font-weight:500}
+.card-h .grow{flex:1}
+.dots{color:var(--txt-3);width:22px;height:22px;display:grid;place-items:center;border-radius:7px}
+.dots:hover{background:var(--panel-2);color:var(--txt)}
+.dots svg{width:14px;height:14px}
+.card-b{padding:12px}
+.card-b.tight{padding:8px}
+
+/* ---- score card ---- */
+.score-card{display:flex;flex-direction:column;align-items:center;gap:0;padding:12px 14px 12px}
+.gauge{position:relative;width:138px;height:138px;display:grid;place-items:center}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 8px rgba(168,85,247,.35))}
+.gauge .val{font-size:34px;font-weight:800;line-height:1;letter-spacing:-1px;text-align:center}
+.gauge .val small{font-size:13px;font-weight:600;color:var(--txt-3)}
+.gauge .lbl{font-size:11px;color:var(--txt-2);margin-top:4px}
+.score-status{margin-top:6px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px}
+.score-status.s-ok{color:#bbf7d0;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.3)}
+.score-status.s-mid{color:#fde68a;background:rgba(234,179,8,.13);border:1px solid rgba(234,179,8,.28)}
+.score-status.s-bad{color:#fecdd3;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.3)}
+.score-meta{font-size:10.5px;color:var(--txt-3);margin-top:6px;text-align:center;line-height:1.5}
+
+/* ---- summary severities ---- */
+.sev-list{display:flex;flex-direction:column;gap:8px}
+.sev-row{
+  display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:12px;
+  background:var(--panel-2);border:1px solid var(--line-2);transition:.16s;width:100%;text-align:start;
+}
+.sev-row:hover{border-color:var(--line);background:rgba(168,85,247,.07)}
+.sev-ico{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none}
+.sev-ico svg{width:14px;height:14px}
+.sev-name{font-size:11.5px;font-weight:700}
+.sev-new{font-size:10px;color:var(--txt-3);font-weight:600}
+.sev-count{font-size:17px;font-weight:800;line-height:1;letter-spacing:-.5px}
+.sev-view{font-size:10.5px;color:var(--txt-3);padding:3px 8px;border-radius:7px;border:1px solid var(--line-2)}
+.sev-row:hover .sev-view{color:var(--purple-3);border-color:var(--line)}
+.sev-crit .sev-ico{background:rgba(244,63,94,.14);color:var(--crit)}
+.sev-high .sev-ico{background:rgba(249,115,22,.14);color:var(--high)}
+.sev-med  .sev-ico{background:rgba(234,179,8,.14);color:var(--med)}
+.sev-low  .sev-ico{background:rgba(56,189,248,.14);color:var(--low)}
+.sev-crit .sev-count{color:#fda4af}.sev-high .sev-count{color:#fdba74}
+.sev-med .sev-count{color:#fde68a}.sev-low .sev-count{color:#7dd3fc}
+
+/* ---- charts ---- */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.chart-panel{padding:12px 14px 14px;border-inline-end:1px solid var(--line-2);min-width:0}
+.chart-panel:last-child{border-inline-end:0}
+.chart-t{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--txt-2);font-weight:700;margin-bottom:2px}
+.chart-t svg{width:13px;height:13px;color:var(--purple-3)}
+.chart-t .r{margin-inline-start:auto;font-size:10px;color:var(--txt-3);font-weight:600;display:flex;align-items:center;gap:3px}
+.chart-box{direction:ltr;width:100%;position:relative;min-height:120px;display:flex;align-items:flex-end}
+.chart-box svg{display:block;width:100%;height:auto;overflow:visible;max-height:196px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;direction:rtl}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--txt-2);font-weight:600}
+.legend i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.chart-empty{display:grid;place-items:center;height:140px;color:var(--txt-3);font-size:11.5px;text-align:center;padding:0 10px}
+
+/* donut */
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px}
+.donut{position:relative;width:106px;height:106px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.donut .c b{font-size:19px;font-weight:800;display:block;line-height:1}
+.donut .c span{font-size:9.5px;color:var(--txt-3);font-weight:600}
+.donut-legend{display:flex;flex-direction:column;gap:3px;width:100%}
+.donut-legend div{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--txt-2)}
+.donut-legend i{width:7px;height:7px;border-radius:50%}
+.donut-legend b{margin-inline-start:auto;color:var(--txt);font-weight:700;font-size:11px}
+.donut-empty{padding:26px 10px;text-align:center;color:var(--txt-3);font-size:11.5px}
+
+/* types list */
+.type-row{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line-2)}
+.type-row:last-child{border-bottom:0}
+.type-row .tn{font-size:11px;color:var(--txt-2);font-weight:600}
+.type-row .tv{font-size:16px;font-weight:800;line-height:1.1}
+.type-row .tbadge{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.delta{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:6px;display:inline-flex;align-items:center;gap:2px}
+.delta.up{color:#fda4af;background:rgba(244,63,94,.14)}
+.delta.down{color:#86efac;background:rgba(34,197,94,.14)}
+.delta.flat{color:var(--txt-3);background:var(--panel-2)}
+.linkbtn{font-size:10.5px;color:var(--txt-3)}
+.linkbtn:hover{color:var(--purple-3)}
+
+/* ---- mini timeline ---- */
+.mini-table{width:100%;border-collapse:collapse;font-size:11px}
+.mini-table th{text-align:start;color:var(--txt-3);font-weight:600;padding:0 0 7px;font-size:10px}
+.mini-table td{padding:5px 0;border-top:1px solid var(--line-2);color:var(--txt-2)}
+.mini-table td:first-child{color:var(--txt);font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:9.5px;font-weight:700;padding:2.5px 7px;border-radius:6px;white-space:nowrap}
+.badge.ok{color:#86efac;background:rgba(34,197,94,.13)}
+.badge.warn{color:#fde68a;background:rgba(234,179,8,.13)}
+.badge.danger{color:#fda4af;background:rgba(244,63,94,.13)}
+.badge.info{color:#c4b5fd;background:rgba(168,85,247,.14)}
+
+/* ---- needs fixing ---- */
+.fix-list{display:flex;flex-direction:column}
+.fix-row{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line-2)}
+.fix-row:last-child{border-bottom:0}
+.fix-sev{width:3px;align-self:stretch;border-radius:99px;flex:none}
+.fix-body{min-width:0;flex:1}
+.fix-t{font-size:12.5px;font-weight:700;margin-bottom:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fix-d{font-size:11px;color:var(--txt-3);line-height:1.55}
+.fix-btn{font-size:10.5px;color:var(--purple-3);border:1px solid var(--line);padding:4px 9px;border-radius:8px;white-space:nowrap;flex:none}
+.fix-btn:hover{background:rgba(168,85,247,.12)}
+.empty{padding:26px 16px;text-align:center;color:var(--txt-3);font-size:12px}
+.empty b{display:block;color:var(--txt-2);margin-bottom:4px;font-size:13px}
+
+/* ---- stat bar ---- */
+.quick-row{display:flex;gap:8px;flex-wrap:wrap}
+.quick-row .btn-ghost{flex:1;justify-content:center;padding:10px 12px}
+.statbar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 16px 13px;border-top:1px solid var(--line-2);margin-top:10px;
+}
+.pill{
+  display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;
+  background:var(--panel-2);border:1px solid var(--line-2);min-width:0;
+}
+.pill b{font-size:15px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.pill span{font-size:10.5px;color:var(--txt-3);font-weight:600;white-space:nowrap}
+.pill .plus{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:rgba(168,85,247,.12);color:var(--purple-3);margin-inline-start:2px}
+.pill .plus svg{width:11px;height:11px}
+.statbar .grow{flex:1}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 22px;border-radius:13px;font-weight:800;font-size:13px;color:#fff;
+  background:linear-gradient(135deg,#a855f7,#7c3aed 55%,#6d28d9);
+  box-shadow:0 14px 30px -12px rgba(124,58,237,.9),0 1px 0 rgba(255,255,255,.2) inset;
+  transition:.16s;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 18px 34px -12px rgba(124,58,237,1)}
+.btn-primary:active{transform:none}
+.btn-primary svg{width:16px;height:16px}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:11px;font-weight:700;font-size:12px;
+  color:var(--txt-2);border:1px solid var(--line);background:var(--panel-2);
+}
+.btn-ghost:hover{color:var(--txt);border-color:rgba(168,85,247,.4)}
+.btn-ghost svg{width:14px;height:14px}
+
+/* ============ generic page layout for other views ============ */
+.page-h{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:2px 2px 14px}
+.page-h h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.page-h .row{margin-top:8px}
+.page-h p{margin:0;font-size:11.5px;color:var(--txt-3);max-width:760px;line-height:1.7}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:14px}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.field label{font-size:11.5px;color:var(--txt-2);font-weight:700}
+.inp-wrap{position:relative;display:flex;align-items:center}
+.inp{
+  width:100%;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.28);
+  border:1px solid var(--line);color:var(--txt);font-size:13px;transition:.16s;
+}
+[data-theme="light"] .inp{background:#fff}
+.inp::placeholder{color:var(--txt-3)}
+.inp:focus{outline:0;border-color:rgba(168,85,247,.55);box-shadow:0 0 0 3px rgba(168,85,247,.14)}
+.inp.mono{font-family:var(--mono);letter-spacing:.4px;direction:ltr;text-align:left}
+.inp-eye{position:absolute;inset-inline-start:8px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--txt-3)}
+.inp-eye:hover{color:var(--txt);background:var(--panel-2)}
+.inp-eye svg{width:15px;height:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{font-size:11px;color:var(--txt-3);line-height:1.6}
+.hint b{color:var(--txt-2)}
+.small{font-size:11px;color:var(--txt-3)}
+
+/* toggle */
+.tog{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);font-size:11.5px;color:var(--txt-2);font-weight:600;user-select:none}
+.tog input{appearance:none;width:30px;height:17px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;transition:.18s;cursor:pointer;flex:none}
+.tog input::after{content:'';position:absolute;top:2.5px;inset-inline-start:2.5px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.18s}
+.tog input:checked{background:linear-gradient(135deg,#a855f7,#7c3aed)}
+.tog input:checked::after{inset-inline-start:15.5px}
+
+/* result panels */
+.result{border-radius:14px;border:1px solid var(--line);padding:14px;margin-top:12px;background:rgba(0,0,0,.18)}
+[data-theme="light"] .result{background:rgba(109,40,217,.04)}
+.result.safe{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.07)}
+.result.bad{border-color:rgba(244,63,94,.4);background:rgba(244,63,94,.08)}
+.result.err{border-color:rgba(234,179,8,.4);background:rgba(234,179,8,.07)}
+.result-h{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;margin-bottom:6px}
+.result-h svg{width:18px;height:18px}
+.result.safe .result-h{color:#86efac}.result.bad .result-h{color:#fda4af}.result.err .result-h{color:#fde68a}
+.result p{margin:0 0 8px;font-size:12px;color:var(--txt-2);line-height:1.65}
+.kv{display:flex;gap:8px;font-size:11px;color:var(--txt-3);padding:5px 0;border-top:1px dashed var(--line-2);flex-wrap:wrap}
+.kv b{color:var(--txt-2);font-family:var(--mono);font-size:10.5px;direction:ltr}
+.steps-list{margin:8px 0 0;padding-inline-start:18px;font-size:11.5px;color:var(--txt-2);line-height:1.8}
+.steps-list li::marker{color:var(--purple-3)}
+
+/* spinner */
+.spin{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:var(--purple-3);animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* breach list */
+.breach-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:330px;overflow:auto;padding-inline-end:4px}
+.breach-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line-2)}
+.breach-item .bi-dot{width:6px;height:6px;border-radius:50%;background:var(--crit);flex:none}
+.breach-item .bi-n{font-size:12px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.breach-item .bi-m{font-size:10px;color:var(--txt-3);margin-inline-start:auto;text-align:end;flex:none}
+.breach-item .bi-c{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.tag{font-size:9px;padding:1.5px 6px;border-radius:5px;background:rgba(168,85,247,.14);color:#d8b4fe;font-weight:600}
+[data-theme="light"] .tag{color:#6d28d9}
+
+/* password meter */
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;border-radius:99px;transition:width .35s ease,background .35s ease}
+.gen-out{
+  display:flex;align-items:center;gap:8px;padding:14px;border-radius:13px;
+  background:rgba(0,0,0,.32);border:1px solid var(--line);direction:ltr;
+  font-family:var(--mono);font-size:17px;letter-spacing:.6px;word-break:break-all;min-height:56px;
+}
+[data-theme="light"] .gen-out{background:#fff}
+.gen-out .pw{flex:1;color:var(--purple-3);font-weight:600}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;background:rgba(255,255,255,.12)}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:linear-gradient(160deg,#c084fc,#7c3aed);border:2px solid #fff2;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+.slider::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#a855f7;cursor:pointer}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.metric{padding:10px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line-2);text-align:center}
+.metric b{display:block;font-size:15px;font-weight:800;letter-spacing:-.3px}
+.metric span{font-size:9.5px;color:var(--txt-3);font-weight:600}
+.checks{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.chk{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--txt-2)}
+.chk svg{width:13px;height:13px;flex:none}
+.chk.pass svg{color:var(--ok)}.chk.fail svg{color:var(--txt-3)}
+
+/* checklist */
+.cl-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+.cl-head .gauge{width:104px;height:104px}
+.cl-head .gauge .val{font-size:26px}
+.progress{flex:1;min-width:180px}
+.progress .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.progress .bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#c084fc);border-radius:99px;transition:width .4s}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:11px 14px;border-bottom:1px solid var(--line-2)}
+.chip{font-size:11px;font-weight:700;padding:6px 12px;border-radius:99px;border:1px solid var(--line-2);color:var(--txt-2);background:var(--panel-2)}
+.chip.on{color:#fff;background:linear-gradient(135deg,#a855f7,#7c3aed);border-color:transparent}
+.chip .n{opacity:.7;font-weight:600;margin-inline-start:3px}
+.cat{margin:12px 14px;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.12)}
+[data-theme="light"] .cat{background:rgba(109,40,217,.03)}
+.cat-h{display:flex;align-items:center;gap:8px;padding:11px 13px;background:var(--panel-2);border-bottom:1px solid var(--line-2)}
+.cat-h svg{width:15px;height:15px;color:var(--purple-3)}
+.cat-h h4{margin:0;font-size:12.5px;font-weight:800}
+.cat-h .cnt{font-size:10.5px;color:var(--txt-3);font-weight:700;margin-inline-start:auto}
+.item{display:flex;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line-2);align-items:flex-start}
+.item:last-child{border-bottom:0}
+.item:hover{background:rgba(168,85,247,.04)}
+.cb{
+  width:19px;height:19px;border-radius:6px;border:1.5px solid rgba(168,85,247,.4);flex:none;margin-top:2px;
+  display:grid;place-items:center;transition:.15s;background:rgba(0,0,0,.25);
+}
+.cb svg{width:11px;height:11px;opacity:0;color:#fff;transition:.15s}
+.item.done .cb{background:linear-gradient(140deg,#a855f7,#6d28d9);border-color:transparent}
+.item.done .cb svg{opacity:1}
+.item-body{flex:1;min-width:0}
+.item-t{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.item.done .item-t{color:var(--txt-3);text-decoration:line-through;text-decoration-color:rgba(168,85,247,.5)}
+.sevtag{font-size:9px;font-weight:800;padding:1.5px 6px;border-radius:5px;text-transform:none}
+.sevtag.critical{color:#fda4af;background:rgba(244,63,94,.14)}
+.sevtag.high{color:#fdba74;background:rgba(249,115,22,.14)}
+.sevtag.medium{color:#fde68a;background:rgba(234,179,8,.14)}
+.sevtag.low{color:#7dd3fc;background:rgba(56,189,248,.14)}
+.item-d{font-size:11px;color:var(--txt-3);line-height:1.65;margin-top:3px}
+.item-more{font-size:10.5px;color:var(--purple-3);margin-top:5px;display:inline-flex;align-items:center;gap:4px}
+.item-more svg{width:11px;height:11px;transition:.2s}
+.item.open .item-more svg{transform:rotate(180deg)}
+.item-steps{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.25);border:1px dashed var(--line)}
+[data-theme="light"] .item-steps{background:rgba(109,40,217,.05)}
+.item.open .item-steps{display:block}
+.item-steps ol{margin:0;padding-inline-start:16px;font-size:11px;color:var(--txt-2);line-height:1.85}
+.item-del{color:var(--txt-3);width:22px;height:22px;display:grid;place-items:center;border-radius:6px;flex:none}
+.item-del:hover{color:var(--crit);background:rgba(244,63,94,.1)}
+.item-del svg{width:13px;height:13px}
+
+/* log */
+.log-table{width:100%;border-collapse:collapse;font-size:12px}
+.log-table th{text-align:start;font-size:10.5px;color:var(--txt-3);font-weight:700;padding:0 12px 9px;border-bottom:1px solid var(--line-2)}
+.log-table td{padding:9px 12px;border-bottom:1px solid var(--line-2);color:var(--txt-2);vertical-align:middle}
+.log-table tr:hover td{background:rgba(168,85,247,.04)}
+.log-table td.t{color:var(--txt);font-weight:600}
+.log-table td.time{font-size:10.5px;color:var(--txt-3);white-space:nowrap}
+.log-table td.detail{font-size:10.5px;color:var(--txt-3);max-width:320px}
+.alert-row{display:flex;gap:9px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--line-2)}
+.alert-row:last-child{border-bottom:0}
+.alert-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+.alert-ico svg{width:14px;height:14px}
+.alert-row p{margin:0;font-size:11px;color:var(--txt-2);line-height:1.6}
+.alert-row b{display:block;font-size:12px;color:var(--txt);margin-bottom:1px}
+
+/* modal */
+.modal-root{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:18px}
+.modal-root.on{display:grid}
+.modal-bg{position:absolute;inset:0;background:rgba(4,2,10,.72);backdrop-filter:blur(6px)}
+.modal{
+  position:relative;width:100%;max-width:520px;max-height:86vh;overflow:auto;
+  background:linear-gradient(180deg,#171029,#0e0a1c);border:1px solid var(--line);
+  border-radius:20px;box-shadow:0 40px 90px -30px #000;padding:20px;
+  animation:pop .22s ease;
+}
+[data-theme="light"] .modal{background:linear-gradient(180deg,#fff,#faf8ff)}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+.modal-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.modal-h h3{margin:0;font-size:16px;font-weight:800;flex:1}
+.modal-x{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;color:var(--txt-3)}
+.modal-x:hover{background:var(--panel-2);color:var(--txt)}
+.modal-x svg{width:16px;height:16px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-start;margin-top:16px;flex-wrap:wrap}
+.btn-danger{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:700;color:#fecdd3;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.32)}
+.btn-danger:hover{background:rgba(244,63,94,.22)}
+
+/* toasts */
+.toast-root{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:22px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:12px;
+  background:rgba(24,17,42,.97);border:1px solid var(--line);color:var(--txt);
+  font-size:12.5px;font-weight:600;box-shadow:0 18px 40px -18px #000;
+  animation:tin .25s ease;
+}
+[data-theme="light"] .toast{background:#fff;color:#1b1030}
+.toast svg{width:15px;height:15px;flex:none}
+.toast.ok svg{color:var(--ok)}.toast.err svg{color:var(--crit)}.toast.info svg{color:var(--purple-3)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* about */
+.about-hero{display:flex;gap:16px;align-items:center;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(168,85,247,.16),rgba(109,40,217,.05));border:1px solid var(--line);margin-bottom:14px}
+.about-hero .bm{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(150deg,#c084fc,#7c3aed 60%,#4c1d95);box-shadow:0 14px 30px -14px rgba(168,85,247,.9)}
+.about-hero .bm svg{width:28px;height:28px;color:#fff}
+.about-hero{flex-wrap:wrap}
+.hero-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hero-chips span{font-size:10px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(168,85,247,.13);border:1px solid rgba(168,85,247,.22);color:#d8b4fe}
+[data-theme="light"] .hero-chips span{color:#5b21b6}
+.about-hero h3{margin:0 0 2px;font-size:16px;font-weight:800}
+.about-hero p{margin:0;font-size:11.5px;color:var(--txt-2)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.flow div{padding:12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line-2);font-size:11px;color:var(--txt-2);line-height:1.6}
+.flow b{display:block;color:var(--purple-3);font-size:10.5px;margin-bottom:4px}
+.src{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line-2);font-size:11.5px;color:var(--txt-2)}
+.src:last-child{border-bottom:0}
+.src .dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.src code{font-family:var(--mono);font-size:10.5px;color:var(--txt-3);direction:ltr;margin-inline-start:auto}
+
+/* ============ responsive ============ */
+@media (max-width:1240px){
+  .dash{grid-template-columns:262px minmax(0,1fr) 258px}
+}
+@media (max-width:1080px){
+  .dash{grid-template-columns:minmax(0,1fr) 280px}
+  .col-left{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .charts{grid-template-columns:1fr}
+  .chart-panel{border-inline-end:0;border-bottom:1px solid var(--line-2)}
+  .chart-panel:last-child{border-bottom:0}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;margin:0;border-radius:0;min-height:100vh;border-inline:0;
+    backdrop-filter:none;overflow:visible;box-shadow:none}
+  .app::before{display:none}
+  .rail{
+    position:fixed;bottom:0;inset-inline:0;z-index:40;flex-direction:row;justify-content:space-around;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-inline:0;border-top:1px solid var(--line);
+    background:rgba(9,6,18,.96);backdrop-filter:blur(18px);
+  }
+  .rail-sep,.rail-spacer,.rail-avatar{display:none}
+  .rail-btn{width:46px;height:44px}
+  .rail-btn.on::before{inset-inline-end:auto;inset-inline-start:50%;top:-6px;transform:translateX(-50%);width:18px;height:3px}
+  .shell{padding-bottom:64px}
+  .topbar{padding:11px 14px;gap:8px}
+  .topbar-mid{display:none}
+  .views{padding:12px 12px 0}
+  .dash{grid-template-columns:minmax(0,1fr)}
+  .col-left{grid-template-columns:1fr}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .quick-row{display:flex;gap:8px;flex-wrap:wrap}
+.quick-row .btn-ghost{flex:1;justify-content:center;padding:10px 12px}
+.statbar{padding:10px 12px 14px;gap:8px}
+  .statbar .pill{flex:1 1 44%;justify-content:center}
+  .statbar .btn-primary{flex:1 1 100%;justify-content:center}
+  .page-h h2{font-size:17px}
+  .gauge{width:118px;height:118px}
+  .gauge .val{font-size:29px}
+  .score-card{padding:14px 12px}
+  .flow{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr 1fr}
+}
+@media (max-width:480px){
+  .brand-name{font-size:13.5px}
+  .card-b{padding:12px}
+  .statbar .pill{flex:1 1 100%}
+  .modal{padding:16px}
+  .gen-out{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;transition-duration:.001s!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= rail ================= -->
+  <aside class="rail" role="navigation" aria-label="التنقل">
+    <button class="rail-btn on" data-nav="dash" title="لوحة التحكم" aria-label="لوحة التحكم"></button>
+    <button class="rail-btn" data-nav="breach" title="فحص التسريب" aria-label="فحص التسريب"></button>
+    <button class="rail-btn" data-nav="passwords" title="كلمات السر" aria-label="كلمات السر"></button>
+    <div class="rail-sep"></div>
+    <button class="rail-btn" data-nav="checklist" title="قائمة التحقق" aria-label="قائمة التحقق"></button>
+    <button class="rail-btn" data-nav="log" title="السجل والتنبيهات" aria-label="السجل والتنبيهات"></button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" data-nav="about" title="عن التطبيق والمصادر" aria-label="عن التطبيق والمصادر"></button>
+    <div class="rail-avatar" title="بياناتك محلية على جهازك">ك</div>
+  </aside>
+
+  <div class="shell">
+    <!-- ================= topbar ================= -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" id="brandMark"></span>
+        <span class="brand-name">KIRA Sentinel<sup>™</sup></span>
+      </div>
+      <div class="topbar-mid">
+        <div class="score-chip" id="scoreChip" title="درجة الحماية الحالية">
+          <span class="dot" id="chipDot"></span>
+          <span>درجة الحماية <b id="chipScore">—</b></span>
+          <span class="chip-ring" id="chipRing"></span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="btnTheme" title="تبديل الوضع" aria-label="تبديل الوضع"></button>
+        <button class="icon-btn" id="btnSettings" title="الإعدادات" aria-label="الإعدادات"></button>
+        <button class="icon-btn" id="btnProfile" title="حسابك" aria-label="حسابك"></button>
+      </div>
+    </header>
+
+    <main class="views">
+      <!-- ============ DASHBOARD ============ -->
+      <section class="view on" data-view="dash" id="view-dash">
+        <div class="dash">
+          <!-- left column -->
+          <div class="col col-left">
+            <div class="card">
+              <div class="card-b score-card">
+                <div class="gauge" id="gaugeMain">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/>
+                    <circle id="gaugeArc" cx="60" cy="60" r="52" fill="none" stroke="url(#gaugeGrad)" stroke-width="9"
+                            stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)"/>
+                    <defs>
+                      <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#c084fc"/><stop offset="60%" stop-color="#a855f7"/><stop offset="100%" stop-color="#6d28d9"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="val"><span id="scoreBig">—</span><small>/100</small>
+                    <div class="lbl">درجة الحماية</div>
+                  </div>
+                </div>
+                <div class="score-status s-mid" id="scoreStatus">جارٍ الحساب…</div>
+                <div class="score-meta" id="scoreMeta">—</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <span class="ci" data-icon="alert"></span>
+                <h3>ملخص الثغرات</h3>
+                <span class="grow"></span>
+                <button class="dots" data-icon="dots" aria-label="خيارات"></button>
+              </div>
+              <div class="card-b tight">
+                <div class="sev-list" id="sevList"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <span class="ci" data-icon="history"></span>
+                <h3>سجل النشاط</h3>
+                <span class="grow"></span>
+                <button class="linkbtn" data-nav="log">الكل</button>
+              </div>
+              <div class="card-b tight" id="miniLog"></div>
+            </div>
+          </div>
+
+          <!-- middle column -->
+          <div class="col col-mid">
+            <div class="card">
+              <div class="card-h">
+                <span class="ci" data-icon="shield"></span>
+                <h3>مركز التحليل</h3>
+                <span class="sub">مباشر من بياناتك</span>
+                <span class="grow"></span>
+                <button class="dots" data-icon="dots" aria-label="خيارات"></button>
+              </div>
+              <div class="charts">
+                <div class="chart-panel">
+                  <div class="chart-t"><span data-icon="bars"></span> توزيع الثغرات <span class="r">مفتوحة الآن</span></div>
+                  <div class="chart-box" id="chartBars"></div>
+                  <div class="legend" id="legendBars"></div>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-t"><span data-icon="line"></span> تطوّر درجة الحماية <span class="r">آخر ١٤ فحص</span></div>
+                  <div class="chart-box" id="chartLine"></div>
+                  <div class="legend" id="legendLine"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-row">
+              <button class="btn-ghost" data-nav="breach"><span data-icon="shield"></span> فحص كلمة سر</button>
+              <button class="btn-ghost" data-nav="passwords"><span data-icon="key"></span> توليد كلمة سر</button>
+              <button class="btn-ghost" id="btnAddItem2"><span data-icon="plus"></span> إضافة عنصر للقائمة</button>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <span class="ci" data-icon="wrench"></span>
+                <h3>محتاجة تصليح</h3>
+                <span class="sub" id="fixCount"></span>
+                <span class="grow"></span>
+                <button class="linkbtn" data-nav="checklist">القائمة كاملة</button>
+              </div>
+              <div class="fix-list" id="fixList"></div>
+            </div>
+          </div>
+
+          <!-- right column -->
+          <div class="col col-right">
+            <div class="card">
+              <div class="card-h">
+                <span class="ci" data-icon="donut"></span>
+                <h3>المخاطر حسب الفئة</h3>
+                <span class="grow"></span>
+                <button class="dots" data-icon="dots" aria-label="خيارات"></button>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut" id="donut"></div>
+                <div class="donut-legend" id="donutLegend"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <span class="ci" data-icon="activity"></span>
+                <h3>أنواع الفحوصات</h3>
+                <span class="grow"></span>
+                <button class="dots" data-icon="dots" aria-label="خيارات"></button>
+              </div>
+              <div id="typeList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <span class="ci" data-icon="bell"></span>
+                <h3>تنبيهات</h3>
+                <span class="grow"></span>
+                <button class="linkbtn" data-nav="log">الكل</button>
+              </div>
+              <div id="miniAlerts"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BREACH ============ -->
+      <section class="view" data-view="breach" id="view-breach">
+        <div class="page-h">
+          <h2>فحص التسريب</h2>
+          <p>فحص حقيقي على قاعدة Have I Been Pwned. كلمة السر بتتحوّل SHA‑1 على جهازك، وأول ٥ حروف بس هي اللي بتتبعت — مفيش أي بيانات كاملة بتطلع من المتصفح.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-h">
+              <span class="ci" data-icon="key"></span>
+              <h3>كلمة سر مشكوك فيها</h3>
+              <span class="grow"></span>
+              <span class="badge info">k‑anonymity</span>
+            </div>
+            <div class="card-b">
+              <div class="field">
+                <label for="pwCheck">اكتب كلمة السر اللي عايز تفحصها</label>
+                <div class="inp-wrap">
+                  <input class="inp mono" id="pwCheck" type="password" placeholder="••••••••" autocomplete="off" spellcheck="false">
+                  <button class="inp-eye" id="pwEye" data-icon="eye" aria-label="إظهار"></button>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn-primary" id="btnCheckPw"><span data-icon="search"></span> افحص دلوقتي</button>
+                <span class="small">مفيش تخزين — القيمة بتتمسح بعد الفحص</span>
+              </div>
+              <div id="pwResult"></div>
+              <div class="hint" style="margin-top:12px">
+                <b>إزاي بتشتغل؟</b> بنحسب SHA‑1 لكلمة السر محليًا، بناخد أول ٥ حروف، وبنبعتهم لـ <code>api.pwnedpasswords.com/range</code>.
+                السيرفر بيرجع كل النهايات اللي بتبدأ بالـ prefix ده (آلاف)، وبعدين بنطابق آخر ٣٥ حرف محليًا. السيرفر عمره ما يشوف كلمة السر.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <span class="ci" data-icon="mail"></span>
+              <h3>بريد إلكتروني في تسريبات</h3>
+              <span class="grow"></span>
+              <span class="badge info">مجاني بدون مفاتيح</span>
+            </div>
+            <div class="card-b">
+              <div class="field">
+                <label for="emailCheck">البريد الإلكتروني</label>
+                <div class="inp-wrap">
+                  <input class="inp mono" id="emailCheck" type="email" placeholder="you@example.com" autocomplete="off" spellcheck="false" dir="ltr">
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn-primary" id="btnCheckEmail"><span data-icon="search"></span> افحص البريد</button>
+                <span class="small">بحث في قواعد تسريبات عامة</span>
+              </div>
+              <div id="emailResult"></div>
+              <div class="hint" style="margin-top:12px">
+                <b>ملاحظة:</b> فحص البريد بيستخدم خدمة تسريبات عامة مجانية (بدون مفتاح)، وبعدها بنطابق أسماء التسريبات مع كتالوج HIBP
+                الرسمي لجلب التاريخ والبيانات المسربة. لو الخدمة رفضت الطلب، جرّب تاني بعد ثانية.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="card-h"><span class="ci" data-icon="lock"></span><h3>الخصوصية في التطبيق</h3></div>
+          <div class="card-b">
+            <div class="flow">
+              <div><b>١. محلي بالكامل</b>كل الحسابات (SHA‑1، قوة كلمة السر، الدرجة، السجل) بتتم في متصفحك. مفيش سيرفر بتاعنا، مفيش حسابات، مفيش تتبّع.</div>
+              <div><b>٢. اللي بيطلع للنت</b>أول ٥ حروف من بصمة كلمة السر (k‑anonymity)، أو البريد اللي بتكتبه بنفسك في فحص البريد — وبس.</div>
+              <div><b>٣. التخزين</b>النتايج والسجل بيتخزّنوا في localStorage على جهازك. كلمات السر نفسها مش بتتخزن أبدًا.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PASSWORDS ============ -->
+      <section class="view" data-view="passwords" id="view-passwords">
+        <div class="page-h">
+          <h2>كلمات السر</h2>
+          <p>مولّد كلمات سر قوية محليًا، ومقيّم قوة بيشرح بالعربي إيه اللي ناقص، وفحص تسريب مباشر على HIBP.</p>
+        </div>
+        <div class="grid-2">
+          <div class="stack">
+            <div class="card">
+              <div class="card-h"><span class="ci" data-icon="sparkles"></span><h3>مولّد كلمات السر</h3><span class="grow"></span><span class="badge info">محلي</span></div>
+              <div class="card-b">
+                <div class="gen-out"><span class="pw" id="genOut">—</span>
+                  <button class="icon-btn" id="btnCopyGen" title="نسخ" aria-label="نسخ" data-icon="copy"></button>
+                  <button class="icon-btn" id="btnRegen" title="توليد جديد" aria-label="توليد جديد" data-icon="refresh"></button>
+                </div>
+                <div class="row" style="margin-top:14px;justify-content:space-between">
+                  <span class="small">الطول: <b id="genLenVal">20</b></span>
+                  <span class="small" id="genEntropy">—</span>
+                </div>
+                <input class="slider" id="genLen" type="range" min="8" max="48" value="20" aria-label="طول كلمة السر">
+                <div class="row" style="margin-top:12px">
+                  <label class="tog"><input type="checkbox" id="optUpper" checked> أحرف كبيرة</label>
+                  <label class="tog"><input type="checkbox" id="optLower" checked> أحرف صغيرة</label>
+                  <label class="tog"><input type="checkbox" id="optDigits" checked> أرقام</label>
+                  <label class="tog"><input type="checkbox" id="optSymbols" checked> رموز</label>
+                  <label class="tog"><input type="checkbox" id="optNoAmbig"> بدون المتشابهة (O0Il1)</label>
+                </div>
+                <div class="metrics">
+                  <div class="metric"><b id="mEntropy">—</b><span>بت إنتتروبي</span></div>
+                  <div class="metric"><b id="mCrack">—</b><span>وقت الكسر التقديري</span></div>
+                  <div class="metric"><b id="mLevel">—</b><span>التقييم</span></div>
+                </div>
+                <div class="meter"><i id="genMeter" style="width:0%"></i></div>
+                <div class="row" style="margin-top:10px">
+                  <button class="btn-ghost" id="btnGenCheck"><span data-icon="search"></span> افحص دي في التسريبات</button>
+                  <button class="btn-ghost" id="btnGenPass"><span data-icon="key"></span> عبارة مرور</button>
+                </div>
+                <div id="genResult"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><span class="ci" data-icon="shield"></span><h3>قواعد تحفظك</h3></div>
+              <div class="card-b">
+                <div class="checks" id="genChecks"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-h"><span class="ci" data-icon="gauge"></span><h3>مقيّم القوة</h3><span class="grow"></span><span class="badge info">بدون إرسال</span></div>
+              <div class="card-b">
+                <div class="field">
+                  <label for="pwEval">اكتب أي كلمة سر تشوف قوتها</label>
+                  <div class="inp-wrap">
+                    <input class="inp mono" id="pwEval" type="password" placeholder="••••••••" autocomplete="off" spellcheck="false">
+                    <button class="inp-eye" id="pwEvalEye" data-icon="eye" aria-label="إظهار"></button>
+                  </div>
+                </div>
+                <div class="meter"><i id="evalMeter" style="width:0%"></i></div>
+                <div class="row" style="justify-content:space-between">
+                  <span class="small" id="evalLevel">لسه مفيش كلمة سر</span>
+                  <span class="small" id="evalEntropy"></span>
+                </div>
+                <div class="checks" id="evalChecks"></div>
+                <div class="row" style="margin-top:14px">
+                  <button class="btn-ghost" id="btnEvalCheck"><span data-icon="search"></span> افحصها في HIBP</button>
+                </div>
+                <div id="evalResult"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><span class="ci" data-icon="alert"></span><h3>أشهر ١٥ كلمة سر مسرّبة</h3></div>
+              <div class="card-b tight" id="commonList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CHECKLIST ============ -->
+      <section class="view" data-view="checklist" id="view-checklist">
+        <div class="page-h">
+          <h2>قائمة التحقق</h2>
+          <p>كل عنصر له وزن حسب خطورته، والدرجة بتتحسب من اللي خلصته. اضغط على العنصر تشوف خطوات الإصلاح بالعربي.</p>
+        </div>
+        <div class="card">
+          <div class="cl-head">
+            <div class="gauge" id="gaugeChecklist">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+                <circle id="clArc" cx="60" cy="60" r="52" fill="none" stroke="url(#gaugeGrad)" stroke-width="10"
+                        stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .8s"/>
+              </svg>
+              <div class="val"><span id="clScore">—</span><small>/100</small></div>
+            </div>
+            <div class="progress">
+              <div class="row" style="justify-content:space-between">
+                <b style="font-size:13px" id="clProgressTxt">—</b>
+                <span class="small" id="clRemaining"></span>
+              </div>
+              <div class="bar"><i id="clBar" style="width:0%"></i></div>
+              <div class="row" style="margin-top:10px;gap:14px">
+                <span class="small"><b id="clCrit">0</b> حرجة متبقية</span>
+                <span class="small"><b id="clHigh">0</b> عالية</span>
+                <span class="small"><b id="clMed">0</b> متوسطة</span>
+                <span class="small"><b id="clLow">0</b> منخفضة</span>
+              </div>
+            </div>
+            <button class="btn-ghost" id="btnAddItem"><span data-icon="plus"></span> إضافة عنصر</button>
+          </div>
+          <div class="chips" id="clChips"></div>
+          <div id="clBody"></div>
+        </div>
+      </section>
+
+      <!-- ============ LOG ============ -->
+      <section class="view" data-view="log" id="view-log">
+        <div class="page-h">
+          <h2>السجل والتنبيهات</h2>
+          <p>كل فحص عملته متسجل هنا على جهازك: الوقت، النوع، والنتيجة. تقدر تصدّره أو تمسحه في أي وقت.</p>
+          <div class="row">
+            <button class="btn-ghost" id="btnExport"><span data-icon="download"></span> تصدير JSON</button>
+            <button class="btn-ghost" id="btnClearLog"><span data-icon="trash"></span> مسح السجل</button>
+          </div>
+        </div>
+        <div class="grid-2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+          <div class="card">
+            <div class="card-h"><span class="ci" data-icon="history"></span><h3>آخر الأحداث</h3><span class="grow"></span><span class="small" id="logCount"></span></div>
+            <div class="chips" id="logChips"></div>
+            <div style="overflow:auto" id="logTableWrap"></div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="card-h"><span class="ci" data-icon="bell"></span><h3>تنبيهات نشطة</h3></div>
+              <div id="alertList"></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><span class="ci" data-icon="chart"></span><h3>ملخص</h3></div>
+              <div class="card-b" id="logSummary"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ABOUT ============ -->
+      <section class="view" data-view="about" id="view-about">
+        <div class="page-h"><h2>عن التطبيق</h2><p>KIRA Sentinel — أمن ومراقبة شخصية. مجاني بالكامل، بدون حسابات، وكل حاجة محلية.</p></div>
+        <div class="about-hero">
+          <div class="bm" id="aboutMark"></div>
+          <div>
+            <h3>KIRA Sentinel <span class="small" id="verTxt"></span></h3>
+            <p>لوحة واحدة: درجة أمانك، اللي محتاج تصليح، فحص تسريب كلمات السر، وقائمة تحقق بشرح عربي لكل خطوة.</p>
+            <div class="hero-chips"><span>مجاني بالكامل</span><span>بدون حسابات</span><span>بدون مفاتيح API</span><span>الفحص محلي</span></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-h"><span class="ci" data-icon="lock"></span><h3>إزاي فحص k‑anonymity بيحميك</h3></div>
+            <div class="card-b">
+              <ol class="steps-list">
+                <li>بتكتب كلمة السر في المتصفح، وبنحسب بصمتها SHA‑1 محليًا (نفس الطريقة اللي HIBP بيستخدمها).</li>
+                <li>بنبعت أول ٥ حروف من البصمة بس (٣٥ حرف بيفضلوا على جهازك).</li>
+                <li>السيرفر بيرجع كل البصمات اللي بتبدأ بالـ ٥ حروف (ممكن تكون آلاف) مع عدد مرات ظهورها في التسريبات.</li>
+                <li>بنطابق آخر ٣٥ حرف محليًا، فبنعرف هل كلمة السر اتسربت وكام مرة — والسيرفر مايعرفش كلمة السر.</li>
+              </ol>
+              <div class="hint" style="margin-top:10px">لو الإنترنت قطع، الفحص بيقول لك بصراحة إنه محتاج اتصال. باقي التطبيق (المولّد، التقييم، القائمة، الدرجة) شغال بدون نت.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="ci" data-icon="link"></span><h3>المصادر المجانية</h3></div>
+            <div class="card-b">
+              <div class="src"><span class="dot"></span> Have I Been Pwned — نطاق البصمات (k‑anonymity) <code>api.pwnedpasswords.com</code></div>
+              <div class="src"><span class="dot"></span> Have I Been Pwned — كتالوج التسريبات الرسمي <code>haveibeenpwned.com/api/v3/breaches</code></div>
+              <div class="src"><span class="dot"></span> XposedOrNot — فحص البريد المجاني <code>api.xposedornot.com</code></div>
+              <div class="src"><span class="dot"></span> Web Crypto API — SHA‑1 محلي في المتصفح <code>crypto.subtle</code></div>
+              <div class="src"><span class="dot"></span> localStorage — تخزين محلي للسجل والنتايج <code>kira-sentinel-v1</code></div>
+              <div class="hint" style="margin-top:10px">مفيش مفاتيح API، مفيش سيرفر خاص بينا، مفيش تتبّع أو إعلانات. التطبيق صفحة واحدة ثابتة على GitHub Pages.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <div class="card-h"><span class="ci" data-icon="info"></span><h3>حدود التطبيق</h3></div>
+          <div class="card-b">
+            <div class="flow">
+              <div><b>مش بديل عن مدير كلمات سر</b>التطبيق بيفحص ويقيّم، بس مش بيحفظ كلمات سرك. استخدم مدير مجاني زي Bitwarden أو KeePass.</div>
+              <div><b>الفحص مش شامل</b>قواعد التسريبات العامة مش كل حاجة. لو النتيجة "مفيش تسريب" معناها مفيش ظهور في القواعد المعروفة، مش ضمان.</div>
+              <div><b>بياناتك تفضل عندك</b>امسح السجل من صفحة السجل، أو صفّر كل البيانات من الإعدادات.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= stat bar ================= -->
+    <footer class="statbar">
+      <div class="pill"><b id="statPwChecks">0</b><span>كلمة سر مفحوصة</span></div>
+      <div class="pill"><b id="statBreaches">0</b><span>تسريب مكتشف</span></div>
+      <div class="pill"><b id="statItems">0/0</b><span>عنصر مكتمل</span></div>
+      <div class="pill"><b id="statLast">لسه</b><span>آخر فحص</span><span class="plus" data-icon="plus"></span></div>
+      <div class="grow"></div>
+      <button class="btn-primary" id="btnQuickScan"><span data-icon="zap"></span> فحص سريع</button>
+    </footer>
+  </div>
+</div>
+
+<div class="modal-root" id="modalRoot">
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast-root" id="toastRoot"></div>
+
+<script>/* ===================== KIRA Sentinel — app ===================== */
+'use strict';
+
+/* ---------- icons ---------- */
+const ICON = {
+  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3m-4 0h4v4"/>',
+  checklist:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.5-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.2A10.9 10.9 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.3 3.9M6.2 7.4A17 17 0 0 0 2 12s3.5 6 10 6c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  dots:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
+  alert:'<path d="M12 3l9.5 16.5H2.5L12 3z"/><path d="M12 9v4.5M12 17h.01"/>',
+  bars:'<path d="M4 20V10M10 20V4M16 20v-7M22 20v-4"/>',
+  line:'<path d="M3 17l5-6 4 3 5-7 4 4"/>',
+  donut:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>',
+  activity:'<path d="M3 12h4l2.5 6 4-13L16 12h5"/>',
+  bell:'<path d="M18 15V10a6 6 0 1 0-12 0v5l-2 3h16l-2-3z"/><path d="M10 21h4"/>',
+  chev:'<path d="M6 9l6 6 6-6"/>',
+  wrench:'<path d="M14.5 6.5a4 4 0 0 0 5 5L21 21l-3 1-9-9a4 4 0 0 1-5-5l3-1 3.5 3.5"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  sparkles:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9L19 15z"/>',
+  gauge:'<path d="M12 14l4-4"/><path d="M4 18a9 9 0 1 1 16 0"/><circle cx="12" cy="18" r="1.4"/>',
+  chart:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16V11M12 16V8M16 16v-3"/>',
+  link:'<path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 11a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 19.7l1.5-1.5"/>',
+  download:'<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+  trash:'<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  zap:'<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>',
+  external:'<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+  device:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  finger:'<path d="M12 3a7 7 0 0 0-7 7v3"/><path d="M12 7a3 3 0 0 0-3 3v5"/><path d="M12 11v6"/><path d="M15 10v5a6 6 0 0 1-.6 2.6"/><path d="M18 9v6"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3z"/>'
+};
+function svg(name, cls){
+  const d = ICON[name] || ICON.info;
+  return `<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
+function paintIcons(root){
+  (root||document).querySelectorAll('[data-icon]').forEach(el=>{
+    if(el.dataset.painted) return;
+    el.innerHTML = svg(el.dataset.icon);
+    el.dataset.painted = '1';
+  });
+}
+
+/* ---------- data ---------- */
+const SEV = {
+  critical:{label:'حرجة', color:'#f43f5e', w:10, cls:'crit'},
+  high:{label:'عالية', color:'#f97316', w:6, cls:'high'},
+  medium:{label:'متوسطة', color:'#eab308', w:3, cls:'med'},
+  low:{label:'منخفضة', color:'#38bdf8', w:1, cls:'low'}
+};
+const CATS = {
+  accounts:{label:'الحسابات', icon:'user', color:'#a855f7'},
+  passwords:{label:'كلمات السر', icon:'key', color:'#38bdf8'},
+  devices:{label:'الأجهزة', icon:'device', color:'#22c55e'},
+  perms:{label:'الصلاحيات والخصوصية', icon:'finger', color:'#f59e0b'}
+};
+const ITEMS = [
+  {id:'acc-2fa-mail', cat:'accounts', sev:'critical', title:'التحقق بخطوتين على البريد الإلكتروني',
+   why:'البريد هو مفتاح استرجاع كل حساباتك. لو حد دخل عليه، يقدر يغيّر كلمات سر كل حاجة من غير ما تعرف.',
+   steps:['افتح myaccount.google.com/security (أو إعدادات بريدك)','اختار «التحقق بخطوتين» وشغّله','اختار تطبيق مصادقة (Authenticator) بدل الرسائل لو متاح','احفظ أكواد الاسترجاع في مكان آمن']},
+  {id:'acc-2fa-social', cat:'accounts', sev:'high', title:'التحقق بخطوتين على فيسبوك وإنستجرام وتليجرام',
+   why:'الحسابات الاجتماعية أكثر هدف للتخمين، وسرقة واحدة منهم بتوصل لباقي حساباتك.',
+   steps:['فيسبوك: الإعدادات › الأمان وتسجيل الدخول › مصادقة ثنائية','إنستجرام: الإعدادات › الأمان › المصادقة الثنائية','تليجرام: الإعدادات › الخصوصية › التحقق بخطوتين']},
+  {id:'acc-unique-pass', cat:'accounts', sev:'critical', title:'كلمة سر مختلفة لكل حساب مهم',
+   why:'لو كلمة سر واحدة اتسربت واستخدمتها في كل حاجة، المهاجم بيدخل كل حساباتك بضربة واحدة (Credential stuffing).',
+   steps:['حدد حساباتك المهمة: البريد، البنك، فيسبوك، جوجل','غيّر كل واحدة لكلمة سر مختلفة','خزّنها في مدير كلمات سر بدل الذاكرة']},
+  {id:'acc-recovery', cat:'accounts', sev:'medium', title:'حدّث بريد ورقم الاسترجاع',
+   why:'رقم قديم أو بريد مش بتستخدمه بيخلي استرجاع حسابك مستحيل لو حصلت مشكلة، أو يخلي حد تاني يرجّعه.',
+   steps:['راجع بيانات الاسترجاع في البريد وجوجل وفيسبوك','شيل الأرقام القديمة','ضيف رقم حالي وبريد ثانوي بتتحكم فيه']},
+  {id:'acc-sessions', cat:'accounts', sev:'high', title:'راجع الأجهزة المسجّلة واخرج من الغريبة',
+   why:'جلسة مفتوحة على جهاز مش بتاعك معناها حد داخل حسابك من غير كلمة سر.',
+   steps:['جوجل: myaccount.google.com/device-activity','فيسبوك: الإعدادات › الأمان › الأجهزة اللي سجلت الدخول','اخرج من أي جهاز مش عارفه، وغيّر كلمة السر']},
+  {id:'acc-otp', cat:'accounts', sev:'critical', title:'ماتشاركش أكواد التحقق (OTP) مع أي حد',
+   why:'أشهر طريقة نصب: حد بيقول إنه من الدعم أو صاحبك ويطلب الكود. الكود معناه مفتاح حسابك.',
+   steps:['مفيش شركة أو دعم بيطلب كود التحقق منك','لو حد طلبه، اقفل المحادثة وبلّغ','فعّل قفل الشاشة على تطبيق الرسائل']},
+  {id:'pw-len', cat:'passwords', sev:'high', title:'كلمة السر ١٢ حرف أو أكثر',
+   why:'الطول هو أقوى عامل ضد التخمين. ١٢ حرف عشوائي أصعب بملايين المرات من ٨ حروف.',
+   steps:['استخدم ١٦ حرف أو عبارة مرور من ٤ كلمات','المولّد في التطبيق بيعملها في ثانية','متحتاجش تحفظها لو استخدمت مدير كلمات سر']},
+  {id:'pw-nopattern', cat:'passwords', sev:'high', title:'ابعد عن الاسم وتاريخ الميلاد والموبايل',
+   why:'كل الأرقام دي موجودة في حساباتك الاجتماعية، وأول حاجة أي مهاجم بيجربها.',
+   steps:['شيل سنة الميلاد والأرقام المتكررة (1234، 0000)','ابعد عن أسماء أفراد عيلتك','جرب كلمة عشوائية من المولّد']},
+  {id:'pw-manager', cat:'passwords', sev:'medium', title:'استخدم مدير كلمات سر مجاني',
+   why:'مستحيل تحفظ ٢٠ كلمة سر قوية في دماغك. المدير بيولّد ويحفظ ويملأ تلقائيًا.',
+   steps:['Bitwarden أو KeePassXC مجانيين','اعمل كلمة سر رئيسية قوية (عبارة مرور)','فعّل النسخ الاحتياطي المشفّر']},
+  {id:'pw-breach', cat:'passwords', sev:'critical', title:'افحص كلماتك في التسريبات وغيّر المكشوف',
+   why:'كلمة سر ظهرت في تسريب بتبقى في قوائم جاهزة، وأي حد يقدر يجربها على حساباتك.',
+   steps:['افحص كل كلمة سر مهمة من صفحة «فحص التسريب»','أي كلمة ظهرت — غيّرها فورًا','بعد التغيير فعّل 2FA']},
+  {id:'pw-nosave', cat:'passwords', sev:'medium', title:'ماتحفظش كلمات السر في الملاحظات أو الشات',
+   why:'ملاحظات الموبايل والواتساب بيتزامنوا على السحابة، وأي حد يفتح جهازك بيشوفهم.',
+   steps:['امسح أي كلمات سر محفوظة في الملاحظات','امسح رسائلك اللي فيها كلمات سر','انقلهم لمدير كلمات سر']},
+  {id:'pw-screenlock', cat:'passwords', sev:'high', title:'قفل شاشة برمز قوي',
+   why:'من غير قفل، أي حد شايل موبايلك بيفتح كل حساباتك في ثانية.',
+   steps:['رمز ٦ أرقام على الأقل، مش تاريخ ميلاد','فعّل البصمة أو الوش لو متاح','قلّل وقت القفل التلقائي لدقيقة']},
+  {id:'dev-update', cat:'devices', sev:'high', title:'حدّث النظام والتطبيقات',
+   why:'نص الثغرات اللي بتتستغل بتتصلّح في تحديثات الأمان. جهاز قديم التحديث = باب مفتوح.',
+   steps:['إعدادات › تحديث النظام › تحقق','فعّل التحديث التلقائي','حدّث التطبيقات المهمة (المتصفح، البنك)']},
+  {id:'dev-store', cat:'devices', sev:'high', title:'نزّل التطبيقات من المتجر الرسمي بس',
+   why:'ملفات APK من مواقع أو واتساب أكتر مصدر للبرمجيات الخبيثة اللي بتسحب رسائلك.',
+   steps:['امسح أي تطبيق من مصدر مش معروف','فعّل Play Protect','راجع قائمة التطبيقات المثبتة حديثًا']},
+  {id:'dev-find', cat:'devices', sev:'medium', title:'فعّل «العثور على جهازي»',
+   why:'لو الموبايل ضاع، تقدر تحدد مكانه أو تقفله عن بعد في ثانية.',
+   steps:['جوجل: ابحث «Find My Device»','فعّل الموقع والقفل عن بعد','سجّل الدخول بحسابك على جهاز تاني لتجربة']},
+  {id:'dev-backup', cat:'devices', sev:'low', title:'نسخة احتياطية مشفّرة',
+   why:'الفدية أو تلف الجهاز من غير نسخة = فقدان كل حاجة، وممكن يدفعك تدفع فلوس.',
+   steps:['جوجل: الإعدادات › النسخ الاحتياطي','تأكد إن النسخة متشفّرة','جرّب استرجاع ملف واحد للتأكد']},
+  {id:'pr-perms', cat:'perms', sev:'high', title:'راجع صلاحيات التطبيقات',
+   why:'تطبيق لعبة بيطلب الميكروفون والرسائل؟ ده تسريب مباشر لبياناتك.',
+   steps:['الإعدادات › التطبيقات › الأذونات','شيل الميكروفون/الموقع/الرسائل عن أي تطبيق مش محتاجها','راجع تطبيقات «الوصول للخدمة» (Accessibility)']},
+  {id:'pr-privacy', cat:'perms', sev:'medium', title:'اضبط مين يشوف منشوراتك ومعلوماتك',
+   why:'رقمك وبياناتك العامة بتسهّل التصيّد والانتحال باسمك.',
+   steps:['فيسبوك: الخصوصية › «الأصدقاء فقط» للمنشورات','شيل رقم الموبايل من الملف العام','راجع مين يقدر يبعتلك رسائل']},
+  {id:'pr-ads', cat:'perms', sev:'low', title:'أوقف الإعلانات المخصصة',
+   why:'ملف الاهتمامات اللي بيتجمع عنك بيقلل خصوصيتك وبيستخدم في استهدافك.',
+   steps:['جوجل: myadcenter.google.com › إيقاف التخصيص','فيسبوك: الإعلانات › تفضيلات الإعلان','امسح معرّف الإعلانات']},
+  {id:'pr-wifi', cat:'perms', sev:'medium', title:'احترس من شبكات الواي فاي العامة',
+   why:'شبكة مفتوحة في كافيه أو مطار ممكن تقرأ ترافيك مش مشفّر وتوجّهك لصفحات مزيفة.',
+   steps:['متفتحش البنك على واي فاي عام','استخدم بيانات الموبايل في الحاجات الحساسة','فعّل DNS آمن (1.1.1.1) أو VPN موثوق']},
+  {id:'pr-ext', cat:'perms', sev:'low', title:'راجع إضافات المتصفح',
+   why:'إضافة قديمة أو مش معروفة بتقدر تقرأ كل صفحة بتفتحها، بما فيها البنك.',
+   steps:['شيل أي إضافة مش بتستخدمها','راجع صلاحيات كل إضافة','نزّل الإضافات من المتجر الرسمي بس']}
+];
+const COMMON = ['123456','password','123456789','12345678','12345','qwerty','1234567','111111','123123','abc123','1234567890','iloveyou','000000','password1','qwerty123','1q2w3e4r','admin','letmein','welcome','monkey','dragon','football','master','sunshine','princess','1234','12345678910','shadow','superman','michael','football1','baseball','whatever','trustno1','hello123','freedom','azerty','654321','1qaz2wsx','zxcvbnm','passw0rd','p@ssw0rd','qwertyuiop','asdfghjkl','666666','88888888','121212','112233','131313','123321'];
+const WORDLIST = ['amber','anchor','atlas','bamboo','beacon','bison','breeze','bronze','cabin','cactus','camera','candle','canyon','carbon','castle','cedar','cipher','cobalt','comet','compass','copper','coral','cosmos','cotton','cricket','crystal','cypress','dolphin','dragon','ember','engine','falcon','fathom','feather','fern','flint','forest','fossil','galaxy','garden','glacier','granite','harbor','hazel','helmet','hollow','indigo','island','ivory','jasmine','jungle','kettle','lantern','lemon','lily','lunar','magnet','maple','marble','meadow','melon','meteor','mirror','monsoon','mosaic','nectar','nickel','nimbus','north','oasis','ocean','olive','onyx','orbit','orchid','otter','pebble','pepper','pilot','pine','planet','plume','prairie','quartz','quiver','raven','reef','ripple','river','saffron','sapphire','shadow','silver','solar','sparrow','spruce','storm','summit','tundra','turtle','valley','velvet','violet','walnut','willow','window','winter','zenith'];
+const DICT = ['password','passwort','admin','welcome','letmein','iloveyou','monkey','dragon','football','master','shadow','sunshine','princess','qwerty','test','user','login','hello','secret','freedom','trustno','baseball','superman','michael','jordan','harley','ranger','buster','soccer','hockey','killer','george','charlie','andrew','michelle','love','angel','baby','sweet','summer','winter','samsung','iphone','google','facebook','whatsapp','egypt','cairo','mohamed','ahmed','mahmoud','mostafa','kira','star','king','queen','money','happy','ilove','qazwsx','zaq12wsx','asdfgh','zxcvbn','1q2w3e'];
+const COMMON_AR = {'123456':'أشهر كلمة سر في العالم','password':'كلمة السر الافتراضية','123456789':'أرقام متتالية','qwerty':'صف الكيبورد','111111':'رقم متكرر','abc123':'حروف وأرقام متتالية','iloveyou':'عبارة عاطفية شائعة','admin':'اسم مستخدم افتراضي','123123':'نمط متكرر','football':'كلمة شائعة','monkey':'كلمة شائعة','dragon':'كلمة شائعة','passw0rd':'نسخة متحايلة من password','letmein':'عبارة شائعة'};
+
+/* ---------- state ---------- */
+const SKEY = 'kira-sentinel-v1';
+const VERSION = '1.0.0';
+let S = null;
+
+function defaultState(){
+  return {
+    v:1, done:{}, custom:[], log:[], history:[], theme:'dark',
+    stats:{pwChecks:0, emailChecks:0, gen:0, breachHits:0, emailsChecked:0, lastPw:'', lastPwAt:0},
+    lastScan:0, filterCl:'all', filterLog:'all', dismissed:{}
+  };
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SKEY);
+    if(!raw) return defaultState();
+    const o = JSON.parse(raw);
+    const d = defaultState();
+    return Object.assign(d, o, {stats:Object.assign(d.stats, o.stats||{})});
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){}
+}
+
+/* ---------- utils ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pad(n){ return n<10?'0'+n:''+n; }
+function fmtTime(ts){
+  const d = new Date(ts);
+  return pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function fmtDate(ts){
+  const d = new Date(ts);
+  return pad(d.getDate())+'/'+pad(d.getMonth()+1);
+}
+function fmtFull(ts){
+  const d = new Date(ts);
+  return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' — '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function ago(ts){
+  if(!ts) return 'لسه';
+  const s = Math.max(0,(Date.now()-ts)/1000);
+  if(s<60) return 'دلوقتي';
+  if(s<3600) return 'من '+Math.floor(s/60)+' دقيقة';
+  if(s<86400) return 'من '+Math.floor(s/3600)+' ساعة';
+  const d = Math.floor(s/86400);
+  if(d===1) return 'من يوم';
+  if(d===2) return 'من يومين';
+  if(d<11) return 'من '+d+' أيام';
+  return 'من '+d+' يوم';
+}
+function toast(msg, kind){
+  const root = $('#toastRoot');
+  const el = document.createElement('div');
+  el.className = 'toast '+(kind||'info');
+  el.innerHTML = svg(kind==='ok'?'check':kind==='err'?'alert':'info')+'<span>'+esc(msg)+'</span>';
+  root.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),320); }, 2600);
+}
+function allItems(){
+  return ITEMS.concat(S.custom.map(c=>({id:c.id, cat:c.cat, sev:c.sev, title:c.title, why:c.why||'عنصر أضفته بنفسك.', steps:c.steps||[], custom:true})));
+}
+function catOf(it){ return CATS[it.cat] || CATS.accounts; }
+
+/* ---------- logging ---------- */
+function logEvent(type, title, result, detail){
+  S.log.unshift({id:uid(), ts:Date.now(), type, title, result, detail:detail||''});
+  if(S.log.length>400) S.log.length = 400;
+  save();
+}
+const LOG_TYPES = {scan:'فحص سريع', pw:'كلمة سر', email:'بريد', gen:'مولّد', check:'قائمة', alert:'تنبيه'};
+
+/* ---------- score ---------- */
+function scoreInfo(){
+  const items = allItems();
+  let total=0, done=0;
+  const bySev = {critical:{done:0,total:0},high:{done:0,total:0},medium:{done:0,total:0},low:{done:0,total:0}};
+  const byCat = {};
+  items.forEach(it=>{
+    const w = SEV[it.sev].w;
+    total += w;
+    bySev[it.sev].total++;
+    if(!byCat[it.cat]) byCat[it.cat] = {done:0,total:0,openW:0};
+    byCat[it.cat].total++;
+    if(S.done[it.id]){ done += w; bySev[it.sev].done++; byCat[it.cat].done++; }
+    else byCat[it.cat].openW += w;
+  });
+  const cl = total? (done/total*100) : 100;
+  const pw = S.stats.lastPw === 'clean' ? 100 : S.stats.lastPw === 'pwned' ? 30 : 60;
+  const score = Math.max(0, Math.min(100, Math.round(cl*0.8 + pw*0.2)));
+  const doneCount = items.filter(it=>S.done[it.id]).length;
+  return {score, clScore:Math.round(cl), total, done, doneCount, totalCount:items.length, bySev, byCat, items};
+}
+function scoreLabel(s){
+  if(s>=85) return {txt:'آمن نسبيًا', cls:'s-ok', dot:''};
+  if(s>=60) return {txt:'متوسط — محتاج تصليح', cls:'s-mid', dot:'warn'};
+  return {txt:'في خطر', cls:'s-bad', dot:'bad'};
+}
+
+/* ---------- charts ---------- */
+const C = 2*Math.PI*52;
+function ring(pct, id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.style.strokeDashoffset = String(C*(1-Math.max(0,Math.min(100,pct))/100));
+}
+function chartBars(){
+  const info = scoreInfo();
+  const SHORT = {accounts:'حسابات', passwords:'كلمات سر', devices:'أجهزة', perms:'صلاحيات'};
+  const cats = Object.keys(CATS);
+  const data = cats.map(c=>({cat:c, label:SHORT[c]||CATS[c].label, values:['critical','high','medium','low'].map(s=>{
+    let n=0; allItems().forEach(it=>{ if(it.cat===c && it.sev===s && !S.done[it.id]) n++; });
+    return n;
+  })}));
+  const maxVal = Math.max(4, ...data.flatMap(d=>d.values));
+  const step = Math.max(1, Math.ceil(maxVal/4));
+  const top = step*4;
+  const W=340,H=196, pl=24, pr=4, pt=10, pb=22;
+  const gw = (W-pl-pr), gh = (H-pt-pb);
+  const groupW = gw/data.length, barW = Math.min(13,(groupW-10)/4);
+  let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="توزيع الثغرات حسب الفئة">`;
+  for(let i=0;i<=4;i++){
+    const y = pt + gh - (gh*i/4);
+    out += `<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="rgba(255,255,255,.055)" stroke-width="1"/>`;
+    out += `<text x="${pl-5}" y="${y+3}" fill="#6d648c" font-size="7" text-anchor="end" font-family="Cairo,sans-serif">${i*step}</text>`;
+  }
+  out += `<line x1="${pl}" y1="${pt+gh}" x2="${W-pr}" y2="${pt+gh}" stroke="rgba(255,255,255,.14)" stroke-width="1"/>`;
+  data.forEach((d,gi)=>{
+    const gx = pl + gi*groupW + groupW/2;
+    const totalW = barW*4 + 2*3;
+    d.values.forEach((v,vi)=>{
+      const h = top? (v/top)*gh : 0;
+      const x = gx - totalW/2 + vi*(barW+2);
+      const y = pt + gh - h;
+      const col = SEV[['critical','high','medium','low'][vi]].color;
+      if(h>0.5) out += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(h,2)}" rx="2.5" fill="${col}" opacity=".92"><title>${esc(d.label)} — ${SEV[['critical','high','medium','low'][vi]].label}: ${v}</title></rect>`;
+      else out += `<rect x="${x}" y="${pt+gh-2}" width="${barW}" height="2" rx="1" fill="${col}" opacity=".18"><title>${esc(d.label)}: 0</title></rect>`;
+    });
+    out += `<text x="${gx}" y="${H-7}" fill="#9b91b8" font-size="7.5" text-anchor="middle" font-family="Cairo,sans-serif">${esc(d.label)}</text>`;
+  });
+  out += '</svg>';
+  $('#chartBars').innerHTML = out;
+  $('#legendBars').innerHTML = ['critical','high','medium','low'].map(s=>`<span><i style="background:${SEV[s].color}"></i>${SEV[s].label}</span>`).join('');
+}
+function chartLine(){
+  const pts = S.history.slice(-14);
+  const box = $('#chartLine');
+  if(!pts.length){
+    box.innerHTML = '<div class="chart-empty">لسه مفيش فحوصات مسجّلة.<br>اضغط «فحص سريع» وهنا هتشوف درجة الحماية بتتطور.</div>';
+    $('#legendLine').innerHTML = '';
+    return;
+  }
+  const W=340,H=196, pl=24, pr=8, pt=16, pb=22;
+  const gw=W-pl-pr, gh=H-pt-pb;
+  const x = i => pl + (pts.length===1? gw/2 : (gw*i/(pts.length-1)));
+  const y = v => pt + gh - (gh*(Math.max(0,Math.min(100,v))/100));
+  let line='', area='', dots='';
+  pts.forEach((p,i)=>{
+    const px=x(i), py=y(p.score);
+    line += (i?' L':'M')+px.toFixed(1)+' '+py.toFixed(1);
+    dots += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.6" fill="#c084fc" stroke="#0b0816" stroke-width="1.4"><title>${p.score}/100 — ${fmtFull(p.ts)}</title></circle>`;
+  });
+  if(pts.length>1) area = line+` L${x(pts.length-1).toFixed(1)} ${pt+gh} L${x(0).toFixed(1)} ${pt+gh} Z`;
+  let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="تطور درجة الحماية">`;
+  out += `<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a855f7" stop-opacity=".38"/><stop offset="100%" stop-color="#a855f7" stop-opacity="0"/></linearGradient></defs>`;
+  [0,25,50,75,100].forEach(v=>{
+    const gy=y(v);
+    out += `<line x1="${pl}" y1="${gy}" x2="${W-pr}" y2="${gy}" stroke="rgba(255,255,255,.055)"/>`;
+    out += `<text x="${pl-5}" y="${gy+3}" fill="#6d648c" font-size="7" text-anchor="end" font-family="Cairo,sans-serif">${v}</text>`;
+  });
+  if(pts.length>1) out += `<path d="${area}" fill="url(#areaGrad)"/>`;
+  out += `<path d="${line}" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  out += dots;
+  out += `<text x="${pl}" y="${H-6}" fill="#9b91b8" font-size="7" font-family="Cairo,sans-serif">${fmtDate(pts[0].ts)}</text>`;
+  out += `<text x="${W-pr}" y="${H-6}" fill="#9b91b8" font-size="7" text-anchor="end" font-family="Cairo,sans-serif">${fmtDate(pts[pts.length-1].ts)}</text>`;
+  if(pts.length===1){
+    out += `<line x1="${x(0)}" y1="${y(pts[0].score)}" x2="${x(0)}" y2="${pt+gh}" stroke="#a855f7" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>`;
+    out += `<text x="${x(0)+6}" y="${Math.max(pt+8, y(pts[0].score)-10)}" fill="#c084fc" font-size="8" font-family="Cairo,sans-serif">${pts[0].score}</text>`;
+    out += `<text x="${x(0)+6}" y="${Math.max(pt+18, y(pts[0].score)+4)}" fill="#6d648c" font-size="7" font-family="Cairo,sans-serif">اعمل فحص سريع تاني لتسجيل نقطة</text>`;
+  }
+  out += '</svg>';
+  box.innerHTML = out;
+  const last = pts[pts.length-1].score, first = pts[0].score, diff = last-first;
+  $('#legendLine').innerHTML = `<span><i style="background:#c084fc"></i>الدرجة الآن ${last}</span><span><i style="background:${diff>=0?'#22c55e':'#f43f5e'}"></i>${diff>=0?'+':''}${diff} من أول قياس</span>`;
+}
+function chartDonut(){
+  const info = scoreInfo();
+  const cats = Object.keys(CATS);
+  const parts = cats.map(c=>({label:CATS[c].label, color:CATS[c].color, value:info.byCat[c]? (info.byCat[c].total-info.byCat[c].done) : 0}));
+  const total = parts.reduce((a,b)=>a+b.value,0);
+  const donut = $('#donut'), legend = $('#donutLegend');
+  if(!total){
+    donut.innerHTML = `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(34,197,94,.35)" stroke-width="13"/></svg><div class="c"><b style="color:#86efac">0</b><span>مفيش مخاطر مفتوحة</span></div>`;
+    legend.innerHTML = parts.map(p=>`<div><i style="background:${p.color}"></i>${esc(p.label)}<b>0</b></div>`).join('');
+    return;
+  }
+  const circ = 2*Math.PI*52;
+  let offset = 0;
+  let segs = '';
+  parts.forEach(p=>{
+    if(!p.value) return;
+    const len = circ*(p.value/total);
+    const gap = Math.min(3, len*0.2);
+    segs += `<circle cx="60" cy="60" r="52" fill="none" stroke="${p.color}" stroke-width="13" stroke-linecap="round"
+      stroke-dasharray="${Math.max(1,len-gap).toFixed(2)} ${(circ-Math.max(1,len-gap)).toFixed(2)}"
+      stroke-dashoffset="${(-offset).toFixed(2)}" opacity=".95"><title>${esc(p.label)}: ${p.value}</title></circle>`;
+    offset += len;
+  });
+  donut.innerHTML = `<svg viewBox="0 0 120 120">${segs}</svg><div class="c"><b>${total}</b><span>ثغرة مفتوحة</span></div>`;
+  legend.innerHTML = parts.map(p=>`<div><i style="background:${p.color}"></i>${esc(p.label)}<b>${p.value}</b></div>`).join('');
+}
+
+/* ---------- alerts ---------- */
+function alerts(){
+  const info = scoreInfo();
+  const out = [];
+  const crit = info.bySev.critical.total - info.bySev.critical.done;
+  if(crit>0){
+    const first = info.items.find(it=>it.sev==='critical' && !S.done[it.id]);
+    out.push({level:'danger', title:crit+' عنصر حرج لسه متعملش', body:'ابدأ بـ «'+first.title+'» — ده أهم حاجة دلوقتي.'});
+  }
+  const high = info.bySev.high.total - info.bySev.high.done;
+  if(high>0) out.push({level:'warn', title:high+' عنصر عالي الخطورة مفتوح', body:'العناصر العالية بتخلي اختراق حساب واحد كفاية للوصول لباقي حساباتك.'});
+  if(S.stats.lastPw==='pwned') out.push({level:'danger', title:'كلمة سر ظهرت في تسريبات', body:'آخر كلمة سر فحصتها ظهرت في قاعدة HIBP — غيّرها فورًا ولو كانت مستخدمة في أي حساب.'});
+  if(!S.stats.lastPw) out.push({level:'info', title:'لسه مفحصتش كلمة سر', body:'افحص أهم كلمة سر عندك من صفحة «فحص التسريب» — الفحص بياخد ثانية.'});
+  if(!S.lastScan) out.push({level:'info', title:'لسه معملتش فحص سريع', body:'الفحص السريع بيحسب درجتك ويحدّث الرادار والسجل.'});
+  else if(Date.now()-S.lastScan > 7*86400000) out.push({level:'warn', title:'مر أسبوع من غير فحص', body:'آخر فحص كان '+ago(S.lastScan)+'. اعمل فحص سريع عشان الدرجة تفضل محدّثة.'});
+  return out.slice(0,5);
+}
+
+/* ---------- render: dashboard ---------- */
+function renderDash(){
+  const info = scoreInfo();
+  const st = scoreLabel(info.score);
+  $('#scoreBig').textContent = info.score;
+  $('#chipScore').textContent = info.score;
+  $('#chipDot').className = 'dot '+st.dot;
+  $('#chipRing').innerHTML = miniRing(info.score);
+  ring(info.score,'gaugeArc');
+  const ss = $('#scoreStatus');
+  ss.className = 'score-status '+st.cls;
+  ss.textContent = st.txt;
+  $('#scoreMeta').textContent = info.doneCount+' من '+info.totalCount+' عنصر مكتمل · آخر فحص '+ago(S.lastScan);
+
+  // severity summary
+  const sevs = ['critical','high','medium','low'];
+  $('#sevList').innerHTML = sevs.map(s=>{
+    const open = info.bySev[s].total - info.bySev[s].done;
+    return `<button class="sev-row sev-${SEV[s].cls}" data-sev="${s}">
+      <span class="sev-ico">${svg('alert')}</span>
+      <span style="min-width:0">
+        <div class="sev-name">${SEV[s].label}</div>
+        <div class="sev-new">${open>0?open+' مفتوح':'كله تمام'}</div>
+      </span>
+      <span class="sev-count" style="margin-inline-start:auto">${open}</span>
+      <span class="sev-view">عرض</span>
+    </button>`;
+  }).join('');
+
+  // mini log
+  const ml = S.log.slice(0,4);
+  $('#miniLog').innerHTML = ml.length ? `<table class="mini-table">
+    <thead><tr><th>الحدث</th><th>الوقت</th><th>الحالة</th></tr></thead>
+    <tbody>${ml.map(l=>`<tr><td>${esc(l.title)}</td><td>${fmtTime(l.ts)}</td><td><span class="badge ${l.result}">${badgeTxt(l.result)}</span></td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty"><b>السجل فاضي</b>اعمل فحص سريع أو افحص كلمة سر.</div>';
+
+  // charts
+  chartBars(); chartLine(); chartDonut();
+
+  // fixes
+  const fixes = info.items.filter(it=>!S.done[it.id]).sort((a,b)=>SEV[b.sev].w-SEV[a.sev].w).slice(0,5);
+  $('#fixCount').textContent = info.items.filter(it=>!S.done[it.id]).length+' عنصر';
+  $('#fixList').innerHTML = fixes.length ? fixes.map(it=>`
+    <div class="fix-row">
+      <span class="fix-sev" style="background:${SEV[it.sev].color}"></span>
+      <div class="fix-body">
+        <div class="fix-t">${esc(it.title)} <span class="sevtag ${it.sev}">${SEV[it.sev].label}</span></div>
+        <div class="fix-d">${esc(it.why)}</div>
+      </div>
+      <button class="fix-btn" data-open-item="${it.id}">افتح</button>
+    </div>`).join('') : '<div class="empty"><b>كل العناصر مكتملة</b>شغل ممتاز — راجع القائمة كل شهر.</div>';
+
+  // types
+  const types = [
+    {k:'pwChecks', label:'فحوصات كلمات السر', view:'breach', t:'pw'},
+    {k:'emailChecks', label:'فحوصات البريد', view:'breach', t:'email'},
+    {k:'gen', label:'كلمات سر مولّدة', view:'passwords', t:'gen'},
+    {k:'breachHits', label:'تسريبات مكتشفة', view:'log', t:'pw'}
+  ];
+  $('#typeList').innerHTML = types.map(t=>{
+    const v = S.stats[t.k]||0;
+    const d = trend(t.t);
+    return `<div class="type-row">
+      <div><div class="tn">${t.label}</div><div class="tv">${v}</div></div>
+      <div class="tbadge"><span class="delta ${d.cls}" title="مقارنة بالأسبوع اللي فات">${d.txt}</span><button class="linkbtn" data-nav="${t.view}">عرض</button></div>
+    </div>`;
+  }).join('') + `<div class="type-row"><div><div class="tn">تنبيهات نشطة</div><div class="tv">${alerts().length}</div></div>
+      <div class="tbadge"><span class="delta ${alerts().length?'up':'flat'}">${alerts().length?'محتاج انتباه':'تمام'}</span><button class="linkbtn" data-nav="log">عرض</button></div></div>`;
+
+  // mini alerts
+  const al = alerts().slice(0,2);
+  $('#miniAlerts').innerHTML = al.length ? al.map(a=>`
+    <div class="alert-row">
+      <span class="alert-ico" style="background:${a.level==='danger'?'rgba(244,63,94,.14)':a.level==='warn'?'rgba(234,179,8,.14)':'rgba(168,85,247,.14)'};color:${a.level==='danger'?'#fda4af':a.level==='warn'?'#fde68a':'#c4b5fd'}">${svg(a.level==='danger'?'alert':'bell')}</span>
+      <div><b>${esc(a.title)}</b><p>${esc(a.body)}</p></div>
+    </div>`).join('') : '<div class="empty"><b>مفيش تنبيهات</b>كل حاجة تحت السيطرة.</div>';
+
+  // stats bar
+  $('#statPwChecks').textContent = S.stats.pwChecks||0;
+  $('#statBreaches').textContent = S.stats.breachHits||0;
+  $('#statItems').textContent = info.doneCount+'/'+info.totalCount;
+  $('#statLast').textContent = ago(S.lastScan);
+}
+function miniRing(pct){
+  const c = 2*Math.PI*11;
+  return `<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2.6"/>
+    <circle cx="13" cy="13" r="11" fill="none" stroke="#c084fc" stroke-width="2.6" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}" transform="rotate(-90 13 13)"/></svg>`;
+}
+function badgeTxt(r){ return r==='ok'?'تم':r==='warn'?'تحذير':r==='danger'?'خطر':'معلومة'; }
+function trend(type){
+  const now = Date.now(), week = 7*86400000;
+  const recent = S.log.filter(l=>l.type===type && l.ts>now-week).length;
+  const prev = S.log.filter(l=>l.type===type && l.ts>now-2*week && l.ts<=now-week).length;
+  if(!recent && !prev) return {cls:'flat', txt:'—'};
+  const d = recent-prev;
+  if(d===0) return {cls:'flat', txt:'ثابت'};
+  return {cls: d>0?'up':'down', txt:(d>0?'+':'')+d};
+}
+
+/* ---------- render: checklist ---------- */
+function renderChecklist(){
+  const info = scoreInfo();
+  $('#clScore').textContent = info.score;
+  ring(info.score,'clArc');
+  const total = info.items.length, done = info.doneCount;
+  $('#clProgressTxt').textContent = done+' من '+total+' عنصر مكتمل';
+  $('#clRemaining').textContent = 'الدرجة الموزونة: '+info.score+'/100';
+  $('#clBar').style.width = (total? done/total*100 : 0)+'%';
+  $('#clCrit').textContent = info.bySev.critical.total-info.bySev.critical.done;
+  $('#clHigh').textContent = info.bySev.high.total-info.bySev.high.done;
+  $('#clMed').textContent = info.bySev.medium.total-info.bySev.medium.done;
+  $('#clLow').textContent = info.bySev.low.total-info.bySev.low.done;
+
+  const filters = [{k:'all',t:'الكل'},{k:'open',t:'غير مكتمل'},{k:'critical',t:'حرجة'},{k:'high',t:'عالية'},{k:'medium',t:'متوسطة'},{k:'low',t:'منخفضة'}];
+  $('#clChips').innerHTML = filters.map(f=>{
+    let n = info.items.length;
+    if(f.k==='open') n = info.items.filter(it=>!S.done[it.id]).length;
+    else if(f.k!=='all') n = info.items.filter(it=>it.sev===f.k).length;
+    return `<button class="chip ${S.filterCl===f.k?'on':''}" data-filter-cl="${f.k}">${f.t}<span class="n">${n}</span></button>`;
+  }).join('');
+
+  const cats = Object.keys(CATS);
+  let html = '';
+  cats.forEach(c=>{
+    let items = info.items.filter(it=>it.cat===c);
+    if(S.filterCl==='open') items = items.filter(it=>!S.done[it.id]);
+    else if(S.filterCl!=='all') items = items.filter(it=>it.sev===S.filterCl);
+    if(!items.length) return;
+    const doneN = items.filter(it=>S.done[it.id]).length;
+    html += `<div class="cat">
+      <div class="cat-h">${svg(CATS[c].icon)}<h4>${esc(CATS[c].label)}</h4><span class="cnt">${doneN}/${items.length}</span></div>
+      ${items.map(it=>itemHTML(it)).join('')}
+    </div>`;
+  });
+  $('#clBody').innerHTML = html || '<div class="empty"><b>مفيش عناصر في الفلتر ده</b>جرّب فلتر تاني.</div>';
+  paintIcons($('#clBody'));
+}
+function itemHTML(it){
+  const done = !!S.done[it.id];
+  return `<div class="item ${done?'done':''}" data-item="${it.id}">
+    <button class="cb" data-toggle="${it.id}" aria-label="${done?'إلغاء الإكمال':'تم'}" aria-pressed="${done}">${svg('check')}</button>
+    <div class="item-body">
+      <div class="item-t" data-toggle="${it.id}" style="cursor:pointer">${esc(it.title)} <span class="sevtag ${it.sev}">${SEV[it.sev].label}</span></div>
+      <div class="item-d">${esc(it.why)}</div>
+      <button class="item-more" data-expand="${it.id}">خطوات الإصلاح ${svg('chev')}</button>
+      <div class="item-steps"><ol>${(it.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+    </div>
+    ${it.custom?`<button class="item-del" data-del-item="${it.id}" aria-label="حذف">${svg('trash')}</button>`:''}
+  </div>`;
+}
+
+/* ---------- render: log ---------- */
+function renderLog(){
+  const types = [{k:'all',t:'الكل'},{k:'scan',t:'فحص سريع'},{k:'pw',t:'كلمات سر'},{k:'email',t:'بريد'},{k:'gen',t:'مولّد'},{k:'check',t:'قائمة'}];
+  $('#logChips').innerHTML = types.map(t=>{
+    const n = t.k==='all'? S.log.length : S.log.filter(l=>l.type===t.k).length;
+    return `<button class="chip ${S.filterLog===t.k?'on':''}" data-filter-log="${t.k}">${t.t}<span class="n">${n}</span></button>`;
+  }).join('');
+  const rows = (S.filterLog==='all'? S.log : S.log.filter(l=>l.type===S.filterLog)).slice(0,80);
+  $('#logCount').textContent = S.log.length+' حدث';
+  $('#logTableWrap').innerHTML = rows.length ? `<table class="log-table">
+    <thead><tr><th>الحدث</th><th>النوع</th><th>الوقت</th><th>الحالة</th><th>تفاصيل</th></tr></thead>
+    <tbody>${rows.map(l=>`<tr>
+      <td class="t">${esc(l.title)}</td>
+      <td class="small">${LOG_TYPES[l.type]||l.type}</td>
+      <td class="time">${fmtFull(l.ts)}</td>
+      <td><span class="badge ${l.result}">${badgeTxt(l.result)}</span></td>
+      <td class="detail">${esc(l.detail||'—')}</td>
+    </tr>`).join('')}</tbody></table>`
+    : '<div class="empty"><b>السجل فاضي</b>أول فحص بيعمل أول سطر هنا.</div>';
+
+  const al = alerts();
+  $('#alertList').innerHTML = al.length ? al.map(a=>`
+    <div class="alert-row">
+      <span class="alert-ico" style="background:${a.level==='danger'?'rgba(244,63,94,.14)':a.level==='warn'?'rgba(234,179,8,.14)':'rgba(168,85,247,.14)'};color:${a.level==='danger'?'#fda4af':a.level==='warn'?'#fde68a':'#c4b5fd'}">${svg(a.level==='danger'?'alert':'bell')}</span>
+      <div><b>${esc(a.title)}</b><p>${esc(a.body)}</p></div>
+    </div>`).join('') : '<div class="empty"><b>مفيش تنبيهات نشطة</b>كمّل كده.</div>';
+
+  const week = S.log.filter(l=>l.ts>Date.now()-7*86400000).length;
+  $('#logSummary').innerHTML = `
+    <div class="metrics" style="grid-template-columns:1fr 1fr">
+      <div class="metric"><b>${S.log.length}</b><span>حدث مسجّل</span></div>
+      <div class="metric"><b>${week}</b><span>آخر ٧ أيام</span></div>
+      <div class="metric"><b>${S.stats.pwChecks||0}</b><span>كلمة سر مفحوصة</span></div>
+      <div class="metric"><b>${S.stats.breachHits||0}</b><span>تسريب مكتشف</span></div>
+    </div>
+    <div class="hint" style="margin-top:10px">البيانات دي محفوظة على جهازك بس (localStorage). مفيش نسخة على أي سيرفر.</div>`;
+}
+
+/* ---------- render: all ---------- */
+function renderAll(){
+  renderDash(); renderChecklist(); renderLog(); renderPasswords();
+}
+
+/* ================= passwords ================= */
+const gen = {len:20, upper:true, lower:true, digits:true, symbols:true, noAmbig:false, mode:'random', value:''};
+
+function cryptoRand(max){
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] % max;
+}
+function pick(str){ return str[cryptoRand(str.length)]; }
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){ const j=cryptoRand(i+1); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+function pools(){
+  const sets = [];
+  let upper='ABCDEFGHJKLMNPQRSTUVWXYZ', lower='abcdefghijkmnopqrstuvwxyz', digits='23456789', symbols='!@#$%^&*-_=+?';
+  if(gen.noAmbig){ upper='ABCDEFGHJKLMNPQRSTUVWXYZ'; lower='abcdefghijkmnopqrstuvwxyz'; digits='23456789'; symbols='!@#$%^&*-_=?'; }
+  else { upper='ABCDEFGHIJKLMNOPQRSTUVWXYZ'; lower='abcdefghijklmnopqrstuvwxyz'; digits='0123456789'; symbols='!@#$%^&*-_=+?.,'; }
+  if(gen.upper) sets.push(upper);
+  if(gen.lower) sets.push(lower);
+  if(gen.digits) sets.push(digits);
+  if(gen.symbols) sets.push(symbols);
+  if(!sets.length) sets.push(lower);
+  return sets;
+}
+function generate(){
+  if(gen.mode==='passphrase'){
+    const words = [];
+    for(let i=0;i<4;i++) words.push(WORDLIST[cryptoRand(WORDLIST.length)]);
+    const num = cryptoRand(90)+10;
+    gen.value = words.join('-')+'-'+num;
+  } else {
+    const sets = pools();
+    const all = sets.join('');
+    const chars = [];
+    sets.forEach(s=>chars.push(pick(s)));
+    while(chars.length < gen.len) chars.push(pick(all));
+    gen.value = shuffle(chars.slice(0, Math.max(gen.len, sets.length))).join('');
+  }
+  S.stats.gen = (S.stats.gen||0)+1;
+  save();
+  paintGen();
+}
+function paintGen(){
+  $('#genOut').textContent = gen.value || '—';
+  const a = analyze(gen.value);
+  $('#genLenVal').textContent = gen.value.length || gen.len;
+  $('#genEntropy').textContent = a.entropy? a.entropy+' بت إنتتروبي' : '—';
+  $('#mEntropy').textContent = a.entropy? a.entropy : '—';
+  $('#mCrack').textContent = a.entropy? crackTime(a.entropy) : '—';
+  $('#mLevel').textContent = a.entropy? a.level : '—';
+  const m = $('#genMeter');
+  m.style.width = Math.min(100, a.pct)+'%';
+  m.style.background = a.color;
+}
+function poolSize(pw){
+  let p=0;
+  if(/[a-z]/.test(pw)) p+=26;
+  if(/[A-Z]/.test(pw)) p+=26;
+  if(/[0-9]/.test(pw)) p+=10;
+  if(/[^A-Za-z0-9]/.test(pw)) p+=22;
+  if(/[^\x00-\x7F]/.test(pw)) p+=60;
+  return p||1;
+}
+function analyze(pw){
+  if(!pw) return {entropy:0, level:'', pct:0, color:'#6d648c', checks:[], score:0};
+  const p = poolSize(pw);
+  let entropy = Math.round(pw.length * Math.log2(p));
+  const lower = pw.toLowerCase();
+  const flat = lower.replace(/[^a-z0-9]/g,'');
+  const dictHit = DICT.find(w=>flat.includes(w)) || '';
+  const isCommon = COMMON.includes(lower) || COMMON.includes(flat) || !!dictHit;
+  const hasSeq = /(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf|zxcv)/i.test(pw);
+  const hasRep = /(.)\1{2,}/.test(pw);
+  const hasDate = /(19|20)\d{2}/.test(pw);
+  const hasOnlyDigits = /^\d+$/.test(pw);
+  const hasOnlyLetters = /^[A-Za-z]+$/.test(pw);
+  if(dictHit) entropy = Math.min(entropy, 18 + pw.length*2);
+  let pen = 0;
+  if(isCommon) pen += 45;
+  if(hasSeq) pen += 12;
+  if(hasRep) pen += 8;
+  if(hasDate) pen += 8;
+  if(hasOnlyDigits) pen += 14;
+  if(hasOnlyLetters) pen += 6;
+  if(pw.length<8) pen += 18;
+  let score = Math.max(0, Math.min(100, Math.round((entropy/90)*100) - pen));
+  if(dictHit) score = Math.min(score, 30);
+  if(COMMON.includes(lower) || COMMON.includes(flat)) score = Math.min(score, 6);
+  let level='ضعيفة جدًا', color='#f43f5e';
+  if(score>=80){ level='ممتازة'; color='#22c55e'; }
+  else if(score>=60){ level='قوية'; color='#84cc16'; }
+  else if(score>=38){ level='متوسطة'; color='#eab308'; }
+  else if(score>=18){ level='ضعيفة'; color='#f97316'; }
+  const checks = [
+    {ok:pw.length>=12, txt:'الطول ١٢ حرف أو أكثر'},
+    {ok:[/[a-z]/.test(pw),/[A-Z]/.test(pw),/[0-9]/.test(pw),/[^A-Za-z0-9]/.test(pw)].filter(Boolean).length>=3, txt:'٣ أنواع مختلفة من الحروف على الأقل'},
+    {ok:!isCommon, txt:'مش من أشهر كلمات السر أو فيها كلمة معروفة'},
+    {ok:!dictHit, txt:'مفيش كلمة من القاموس (password، admin، اسم، فريق…)'},
+    {ok:!hasSeq && !hasRep, txt:'مفيش تسلسل أو تكرار (1234، aaa)'},
+    {ok:!hasDate, txt:'مفيش سنة أو تاريخ ميلاد'},
+    {ok:pw.length>=16 || entropy>=70, txt:'طول أو عشوائية كافية لكسر بطيء'}
+  ];
+  return {entropy, level, color, pct:score, score, checks};
+}
+function checksHTML(a){
+  return a.checks.map(c=>`<div class="chk ${c.ok?'pass':'fail'}">${svg(c.ok?'check':'x')}<span>${c.txt}</span></div>`).join('');
+}
+function crackTime(bits){
+  const guesses = Math.pow(2, bits-1);
+  const perSec = 1e10;
+  const sec = guesses/perSec;
+  if(sec<1) return 'أقل من ثانية';
+  if(sec<60) return Math.round(sec)+' ثانية';
+  if(sec<3600) return Math.round(sec/60)+' دقيقة';
+  if(sec<86400) return Math.round(sec/3600)+' ساعة';
+  if(sec<2592000) return Math.round(sec/86400)+' يوم';
+  if(sec<31536000) return Math.round(sec/2592000)+' شهر';
+  const years = sec/31536000;
+  if(years<1000) return Math.round(years)+' سنة';
+  if(years<1e6) return Math.round(years/1000)+' ألف سنة';
+  if(years<1e9) return Math.round(years/1e6)+' مليون سنة';
+  return 'مليارات السنين';
+}
+
+/* ================= HIBP ================= */
+async function sha1Hex(str){
+  const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+async function fetchWithTimeout(url, opts, ms){
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), ms||14000);
+  try{ return await fetch(url, Object.assign({}, opts, {signal:ctrl.signal})); }
+  finally{ clearTimeout(t); }
+}
+async function hibpCheck(password){
+  const hash = await sha1Hex(password);
+  const prefix = hash.slice(0,5), suffix = hash.slice(5);
+  const res = await fetchWithTimeout('https://api.pwnedpasswords.com/range/'+prefix, {cache:'no-store'});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const text = await res.text();
+  let count = 0, candidates = 0;
+  text.split('\n').forEach(line=>{
+    const i = line.indexOf(':');
+    if(i<0) return;
+    candidates++;
+    const s = line.slice(0,i).trim().toUpperCase();
+    if(s === suffix) count = parseInt(line.slice(i+1),10)||0;
+  });
+  return {count, prefix, suffix, candidates};
+}
+
+/* ================= email breach ================= */
+const DC_AR = {
+  'Email addresses':'بريد إلكتروني','Passwords':'كلمات سر','Usernames':'أسماء مستخدمين','Phone numbers':'أرقام موبايل',
+  'IP addresses':'عناوين IP','Names':'أسماء','Dates of birth':'تواريخ ميلاد','Physical addresses':'عناوين سكن',
+  'Geographic locations':'مواقع جغرافية','Genders':'نوع','Job titles':'مسمّى وظيفي','Social media profiles':'حسابات تواصل',
+  'Password hints':'تلميحات كلمة السر','Security questions and answers':'أسئلة أمان','Credit cards':'بطاقات بنكية',
+  'Bank account numbers':'حسابات بنكية','Purchases':'مشتريات','Device information':'بيانات أجهزة','Auth tokens':'توكنات دخول',
+  'Spoken languages':'لغات','Education levels':'مستوى تعليمي','Employers':'جهات عمل','Ages':'أعمار','Genders ':'نوع'
+};
+let catalogCache = null;
+async function hibpCatalog(){
+  if(catalogCache) return catalogCache;
+  try{
+    const cached = JSON.parse(localStorage.getItem('kira-sentinel-catalog')||'null');
+    if(cached && Date.now()-cached.ts < 7*86400000){ catalogCache = cached.map; return catalogCache; }
+  }catch(e){}
+  const res = await fetchWithTimeout('https://haveibeenpwned.com/api/v3/breaches', {cache:'no-store'}, 12000);
+  if(!res.ok) throw new Error('catalog '+res.status);
+  const list = await res.json();
+  const map = {};
+  list.forEach(b=>{ map[b.Name] = b; });
+  catalogCache = map;
+  try{ localStorage.setItem('kira-sentinel-catalog', JSON.stringify({ts:Date.now(), map})); }catch(e){}
+  return map;
+}
+async function emailLookup(email){
+  let lastErr = null;
+  for(let attempt=0; attempt<2; attempt++){
+    try{
+      const res = await fetchWithTimeout('https://api.xposedornot.com/v1/check-email/'+encodeURIComponent(email), {cache:'no-store'}, 14000);
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const txt = await res.text();
+      if(txt.trim().startsWith('<')){
+        throw new Error('blocked');
+      }
+      const j = JSON.parse(txt);
+      if(j.Error){ return {found:false, names:[]}; }
+      const names = (j.breaches && j.breaches[0]) || [];
+      return {found:names.length>0, names};
+    }catch(e){ lastErr = e; await new Promise(r=>setTimeout(r,900)); }
+  }
+  throw lastErr || new Error('failed');
+}
+
+/* ================= views / nav ================= */
+const VIEW_TITLES = {dash:'لوحة التحكم', breach:'فحص التسريب', passwords:'كلمات السر', checklist:'قائمة التحقق', log:'السجل', about:'عن التطبيق'};
+function go(view){
+  $$('.view').forEach(v=>v.classList.toggle('on', v.dataset.view===view));
+  $$('.rail-btn').forEach(b=>b.classList.toggle('on', b.dataset.nav===view));
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(location.hash !== '#'+view) history.replaceState(null,'','#'+view);
+  if(view==='checklist') renderChecklist();
+  if(view==='log') renderLog();
+  if(view==='dash') renderDash();
+  paintIcons(document);
+}
+
+/* ================= actions ================= */
+function toggleItem(id){
+  if(S.done[id]) delete S.done[id];
+  else S.done[id] = Date.now();
+  const it = allItems().find(x=>x.id===id);
+  if(it){
+    logEvent('check', (S.done[id]?'تم إكمال: ':'إلغاء إكمال: ')+it.title, S.done[id]?'ok':'warn', CATS[it.cat].label);
+  }
+  save(); renderAll();
+}
+function quickScan(){
+  const info = scoreInfo();
+  S.lastScan = Date.now();
+  S.history.push({ts:Date.now(), score:info.score});
+  if(S.history.length>60) S.history = S.history.slice(-60);
+  const crit = info.bySev.critical.total - info.bySev.critical.done;
+  const high = info.bySev.high.total - info.bySev.high.done;
+  const res = info.score>=85?'ok':info.score>=60?'warn':'danger';
+  logEvent('scan','فحص سريع', res, 'الدرجة '+info.score+'/100 · '+crit+' حرج · '+high+' عالي');
+  save();
+  renderAll();
+  const fixes = info.items.filter(it=>!S.done[it.id]).sort((a,b)=>SEV[b.sev].w-SEV[a.sev].w).slice(0,5);
+  const st = scoreLabel(info.score);
+  openModal(`
+    <div class="modal-h"><h3>نتيجة الفحص السريع</h3><button class="modal-x" data-close="1">${svg('x')}</button></div>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+      <div class="gauge" style="width:92px;height:92px">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="11"/>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="${info.score>=85?'#22c55e':info.score>=60?'#eab308':'#f43f5e'}" stroke-width="11" stroke-linecap="round"
+          stroke-dasharray="${C}" stroke-dashoffset="${C*(1-info.score/100)}" transform="rotate(-90 60 60)"/></svg>
+        <div class="val" style="font-size:24px">${info.score}<small>/100</small></div>
+      </div>
+      <div style="flex:1">
+        <div class="score-status ${st.cls}" style="margin:0 0 6px">${st.txt}</div>
+        <div class="small">${info.doneCount} من ${info.totalCount} عنصر مكتمل · ${crit} حرج · ${high} عالي</div>
+        <div class="small" style="margin-top:3px">${info.bySev.critical.total-info.bySev.critical.done===0?'مفيش ثغرات حرجة مفتوحة 👍':'في ثغرات حرجة محتاجة تصليح'}</div>
+      </div>
+    </div>
+    ${fixes.length?`<div class="small" style="margin-bottom:6px;font-weight:700;color:var(--txt-2)">أهم حاجات تصلحها دلوقتي</div>
+      <div style="display:flex;flex-direction:column;gap:6px">${fixes.map(it=>`
+        <div class="breach-item"><span class="bi-dot" style="background:${SEV[it.sev].color}"></span>
+        <span class="bi-n">${esc(it.title)}</span><span class="bi-m">${SEV[it.sev].label}</span></div>`).join('')}</div>`
+      :'<div class="result safe"><div class="result-h">'+svg('check')+' كل حاجة مكتملة</div><p>مفيش عناصر مفتوحة في القائمة. راجع كل شهر وحافظ على 2FA.</p></div>'}
+    <div class="modal-foot">
+      <button class="btn-primary" data-nav="checklist">افتح القائمة وصلّح</button>
+      <button class="btn-ghost" data-close="1">تمام</button>
+    </div>`);
+}
+function addItem(){
+  openModal(`
+    <div class="modal-h"><h3>إضافة عنصر للقائمة</h3><button class="modal-x" data-close="1">${svg('x')}</button></div>
+    <div class="field"><label for="niTitle">العنوان</label><input class="inp" id="niTitle" placeholder="مثال: فعّل قفل الشاشة على اللابتوب"></div>
+    <div class="field"><label for="niWhy">شرح قصير (ليه مهم؟)</label><input class="inp" id="niWhy" placeholder="اختياري"></div>
+    <div class="row">
+      <div class="field" style="flex:1;min-width:130px"><label for="niCat">الفئة</label>
+        <select class="inp" id="niCat">${Object.keys(CATS).map(c=>`<option value="${c}">${CATS[c].label}</option>`).join('')}</select></div>
+      <div class="field" style="flex:1;min-width:130px"><label for="niSev">الخطورة</label>
+        <select class="inp" id="niSev">${Object.keys(SEV).map(s=>`<option value="${s}" ${s==='medium'?'selected':''}>${SEV[s].label}</option>`).join('')}</select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-primary" id="niSave">إضافة</button>
+      <button class="btn-ghost" data-close="1">إلغاء</button>
+    </div>`);
+  setTimeout(()=>$('#niTitle').focus(), 60);
+  $('#niSave').onclick = ()=>{
+    const title = $('#niTitle').value.trim();
+    if(!title){ toast('اكتب عنوان للعنصر','err'); return; }
+    S.custom.push({id:'c-'+uid(), cat:$('#niCat').value, sev:$('#niSev').value, title, why:$('#niWhy').value.trim()||'عنصر أضفته بنفسك.', steps:[]});
+    logEvent('check','عنصر جديد: '+title,'info',SEV[$('#niSev').value].label);
+    save(); closeModal(); renderAll(); toast('تمت الإضافة','ok');
+  };
+}
+
+/* password check (breach view) */
+async function checkPwField(inputSel, outSel, btn){
+  const inp = $(inputSel);
+  const pw = inp.value;
+  const out = $(outSel);
+  if(!pw){ toast('اكتب كلمة السر الأول','err'); return; }
+  if(!window.crypto || !crypto.subtle){ out.innerHTML = errBox('المتصفح مش بيدعم Web Crypto — لازم الصفحة تكون على HTTPS.'); return; }
+  if(btn) btn.disabled = true;
+  out.innerHTML = `<div class="result"><div class="result-h"><span class="spin"></span> بفحص…</div><p>بحسب SHA‑1 محليًا وببعت أول ٥ حروف بس.</p></div>`;
+  try{
+    const r = await hibpCheck(pw);
+    S.stats.pwChecks = (S.stats.pwChecks||0)+1;
+    if(r.count>0){
+      S.stats.breachHits = (S.stats.breachHits||0)+1;
+      S.stats.lastPw = 'pwned'; S.stats.lastPwAt = Date.now();
+      logEvent('pw','فحص كلمة سر — ظهرت في تسريب', 'danger', r.count.toLocaleString('en-US')+' مرة · prefix '+r.prefix);
+      out.innerHTML = `<div class="result bad">
+        <div class="result-h">${svg('alert')} ظهرت في ${r.count.toLocaleString('en-US')} تسريب</div>
+        <p>كلمة السر دي موجودة في قوائم مسربة معروفة. أي حد عنده القايمة دي يقدر يجربها على حساباتك — غيّرها فورًا في كل مكان استخدمتها فيه.</p>
+        <ul class="steps-list"><li>غيّرها في كل حساب بيستخدمها</li><li>استخدم كلمة جديدة من المولّد</li><li>فعّل 2FA على الحساب</li></ul>
+        <div class="kv"><span>الـ prefix اللي اتبعت</span><b>${r.prefix}</b></div>
+        <div class="kv"><span>عدد المرشحين اللي رجعوا</span><b>${r.candidates.toLocaleString('en-US')}</b></div>
+        <div class="kv"><span>المطابقة اتعملت</span><b>محليًا في المتصفح</b></div>
+      </div>`;
+    } else {
+      S.stats.lastPw = 'clean'; S.stats.lastPwAt = Date.now();
+      logEvent('pw','فحص كلمة سر — مش مسربة', 'ok', 'prefix '+r.prefix+' · '+r.candidates+' مرشح');
+      out.innerHTML = `<div class="result safe">
+        <div class="result-h">${svg('check')} مش موجودة في أي تسريب معروف</div>
+        <p>تمام — كلمة السر دي مش ظاهرة في قاعدة HIBP (أكبر قاعدة تسريبات عامة). ده مش ضمان مطلق، بس مؤشر قوي.</p>
+        <div class="kv"><span>الـ prefix اللي اتبعت</span><b>${r.prefix}</b></div>
+        <div class="kv"><span>عدد المرشحين اللي رجعوا</span><b>${r.candidates.toLocaleString('en-US')}</b></div>
+      </div>`;
+    }
+    inp.value = '';
+    save(); renderDash();
+  }catch(e){
+    logEvent('pw','فحص كلمة سر — فشل الاتصال','warn', String(e.message||e));
+    out.innerHTML = errBox('مش قادر أوصل لخدمة HIBP دلوقتي. اتأكد من الإنترنت وجرّب تاني — كلمة السر نفسها لسه على جهازك ومفيش حاجة اتبعتت كاملة.');
+  } finally {
+    if(btn) btn.disabled = false;
+  }
+}
+function errBox(msg){
+  return `<div class="result err"><div class="result-h">${svg('alert')} محتاج اتصال</div><p>${esc(msg)}</p></div>`;
+}
+
+/* email check */
+async function checkEmail(btn){
+  const email = $('#emailCheck').value.trim();
+  const out = $('#emailResult');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ toast('اكتب بريد صحيح','err'); return; }
+  if(btn) btn.disabled = true;
+  out.innerHTML = `<div class="result"><div class="result-h"><span class="spin"></span> بفحص ${esc(email)}…</div><p>بدور في قواعد التسريبات العامة، وبعدها بجيب تفاصيل كل تسريب من كتالوج HIBP.</p></div>`;
+  try{
+    const r = await emailLookup(email);
+    S.stats.emailChecks = (S.stats.emailChecks||0)+1;
+    if(!r.found){
+      logEvent('email','فحص بريد — مفيش تسريبات', 'ok', email);
+      out.innerHTML = `<div class="result safe">
+        <div class="result-h">${svg('check')} مفيش تسريبات معروفة</div>
+        <p>البريد ده مش ظاهر في قواعد التسريبات العامة اللي بنفحص فيها. كمّل 2FA وكلمة سر فريدة وتبقى في أمان.</p>
+      </div>`;
+    } else {
+      let cat = {};
+      try{ cat = await hibpCatalog(); }catch(e){ cat = {}; }
+      S.stats.breachHits = (S.stats.breachHits||0)+1;
+      const shown = r.names.slice(0,40);
+      const items = shown.map(name=>{
+        const b = cat[name];
+        const date = b && b.BreachDate ? b.BreachDate.slice(0,7).replace('-','/') : '';
+        const dc = b && b.DataClasses ? b.DataClasses.slice(0,4).map(d=>DC_AR[d]||d) : [];
+        return `<div class="breach-item">
+          <span class="bi-dot"></span>
+          <div style="min-width:0">
+            <div class="bi-n">${esc(name)}</div>
+            ${dc.length?`<div class="bi-c">${dc.map(d=>`<span class="tag">${esc(d)}</span>`).join('')}</div>`:''}
+          </div>
+          <span class="bi-m">${date?esc(date):''}</span>
+        </div>`;
+      }).join('');
+      logEvent('email','فحص بريد — '+r.names.length+' تسريب', 'danger', email);
+      out.innerHTML = `<div class="result bad">
+        <div class="result-h">${svg('alert')} ظهر في ${r.names.length} تسريب</div>
+        <p>البريد ده موجود في ${r.names.length} تسريب معروف. غيّر كلمة السر بتاعته، وفعّل 2FA، وراجع أي حساب مربوط بيه.</p>
+        <div class="breach-list">${items}</div>
+        ${r.names.length>shown.length?`<div class="small" style="margin-top:6px">و ${r.names.length-shown.length} تسريب تاني في القائمة الكاملة.</div>`:''}
+        <div class="kv"><span>البريد المفحوص</span><b>${esc(email)}</b></div>
+        <div class="kv"><span>مصدر التفاصيل</span><b>HIBP catalogue</b></div>
+      </div>`;
+    }
+    save(); renderDash(); renderLog();
+  }catch(e){
+    logEvent('email','فحص بريد — فشل','warn', String(e.message||e));
+    out.innerHTML = `<div class="result err"><div class="result-h">${svg('alert')} الخدمة المجانية مش متاحة دلوقتي</div>
+      <p>خدمة فحص البريد بترفض بعض الطلبات لما تكون مزحومة (حماية Cloudflare). استنى ثانية وجرّب تاني — أو افحص كلمة السر على الشمال، الخدمة دي مستقرة.</p></div>`;
+  } finally {
+    if(btn) btn.disabled = false;
+  }
+}
+
+/* ================= modal ================= */
+function openModal(html){
+  const root = $('#modalRoot');
+  $('#modalBox').innerHTML = html;
+  root.classList.add('on');
+  paintIcons($('#modalBox'));
+}
+function closeModal(){ $('#modalRoot').classList.remove('on'); }
+
+/* ================= settings / profile ================= */
+function openSettings(){
+  openModal(`
+    <div class="modal-h"><h3>الإعدادات</h3><button class="modal-x" data-close="1">${svg('x')}</button></div>
+    <div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-2)">
+      <div><b style="font-size:12.5px">الوضع</b><div class="small">فاتح / داكن</div></div>
+      <button class="btn-ghost" id="stTheme">${S.theme==='light'?'الوضع الداكن':'الوضع الفاتح'}</button>
+    </div>
+    <div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-2)">
+      <div><b style="font-size:12.5px">تصدير البيانات</b><div class="small">السجل + نتايج الفحوصات كـ JSON</div></div>
+      <button class="btn-ghost" id="stExport">تصدير</button>
+    </div>
+    <div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-2)">
+      <div><b style="font-size:12.5px">تصفير كل البيانات</b><div class="small">السجل، القائمة، والدرجة — نهائي</div></div>
+      <button class="btn-danger" id="stReset">تصفير</button>
+    </div>
+    <div class="hint" style="margin-top:12px">KIRA Sentinel v${VERSION} — كل حاجة محلية على جهازك. مفيش حسابات ولا تتبّع.</div>`);
+  $('#stTheme').onclick = ()=>{ setTheme(S.theme==='light'?'dark':'light'); closeModal(); openSettings(); };
+  $('#stExport').onclick = exportData;
+  $('#stReset').onclick = ()=>{
+    openModal(`<div class="modal-h"><h3>متأكد؟</h3></div>
+      <p class="hint">هيتم مسح السجل وكل عناصر القائمة والدرجة من جهازك. الخطوة دي مالهاش رجوع.</p>
+      <div class="modal-foot"><button class="btn-danger" id="yesReset">امسح كل حاجة</button><button class="btn-ghost" data-close="1">إلغاء</button></div>`);
+    $('#yesReset').onclick = ()=>{
+      const theme = S.theme;
+      S = defaultState(); S.theme = theme; save();
+      closeModal(); setTheme(theme); renderAll(); toast('تم تصفير البيانات','ok');
+    };
+  };
+}
+function openProfile(){
+  const info = scoreInfo();
+  openModal(`
+    <div class="modal-h"><h3>حسابك</h3><button class="modal-x" data-close="1">${svg('x')}</button></div>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+      <div class="rail-avatar" style="width:46px;height:46px;font-size:18px">ك</div>
+      <div><b style="font-size:14px">كيرا</b><div class="small">بيانات محلية — مفيش تسجيل دخول</div></div>
+    </div>
+    <div class="metrics" style="grid-template-columns:1fr 1fr">
+      <div class="metric"><b>${info.score}</b><span>درجة الحماية</span></div>
+      <div class="metric"><b>${info.doneCount}/${info.totalCount}</b><span>عناصر مكتملة</span></div>
+      <div class="metric"><b>${S.stats.pwChecks||0}</b><span>كلمة سر مفحوصة</span></div>
+      <div class="metric"><b>${S.log.length}</b><span>حدث مسجّل</span></div>
+    </div>
+    <div class="hint" style="margin-top:12px">مفيش بريد ولا كلمة سر ولا بيانات شخصية بتتخزن في التطبيق. اللي بتشوفه هنا محفوظ في متصفحك بس، وتقدر تمسحه من الإعدادات.</div>`);
+}
+function exportData(){
+  const data = {app:'KIRA Sentinel', version:VERSION, exportedAt:new Date().toISOString(), score:scoreInfo().score, state:S};
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'kira-sentinel-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('تم تصدير الملف','ok');
+}
+
+/* ================= theme ================= */
+function setTheme(t){
+  S.theme = t; save();
+  document.documentElement.dataset.theme = t;
+  $('#btnTheme').innerHTML = svg(t==='light'?'moon':'sun');
+  $('#btnTheme').dataset.painted = '1';
+  document.querySelector('meta[name=theme-color]').setAttribute('content', t==='light'?'#f2eefb':'#07050d');
+}
+
+/* ================= render passwords ================= */
+function renderPasswords(){
+  paintGen();
+  const a = analyze($('#pwEval').value||'');
+  const m = $('#evalMeter');
+  m.style.width = Math.min(100,a.pct)+'%';
+  m.style.background = a.color;
+  $('#evalLevel').textContent = ($('#pwEval').value||'')? a.level : 'لسه مفيش كلمة سر';
+  $('#evalLevel').style.color = ($('#pwEval').value||'')? a.color : '';
+  $('#evalEntropy').textContent = a.entropy? a.entropy+' بت · كسر تقديري '+crackTime(a.entropy) : '';
+  $('#evalChecks').innerHTML = checksHTML(a);
+  const tips = ['استخدم كلمة سر مختلفة لكل حساب مهم','فعّل التحقق بخطوتين على البريد وأهم حساباتك','استخدم مدير كلمات سر مجاني زي Bitwarden','راجع كلماتك القديمة وغيّر أي واحدة ظهرت في تسريب'];
+  $('#genChecks').innerHTML = tips.map(t=>`<div class="chk pass">${svg('check')}<span>${t}</span></div>`).join('');
+  const top = COMMON.slice(0,15);
+  $('#commonList').innerHTML = top.map((p,i)=>`<div class="breach-item">
+    <span class="bi-dot" style="background:${i<3?'#f43f5e':i<8?'#f97316':'#eab308'}"></span>
+    <div style="min-width:0"><div class="bi-n" style="font-family:var(--mono);direction:ltr;text-align:left">${esc(p)}</div>
+    <div class="small" style="font-size:10px">${esc(COMMON_AR[p]||'من أشهر كلمات السر المسربة')}</div></div>
+    <span class="bi-m">#${i+1}</span></div>`).join('');
+}
+
+/* ================= events ================= */
+function bind(){
+  // nav
+  document.addEventListener('click', e=>{
+    const nav = e.target.closest('[data-nav]');
+    if(nav){ go(nav.dataset.nav); return; }
+    if(e.target.closest('[data-close]')){ closeModal(); return; }
+    const sev = e.target.closest('[data-sev]');
+    if(sev){ S.filterCl = sev.dataset.sev; save(); go('checklist'); renderChecklist(); return; }
+    const tog = e.target.closest('[data-toggle]');
+    if(tog){ toggleItem(tog.dataset.toggle); return; }
+    const exp = e.target.closest('[data-expand]');
+    if(exp){ const item = exp.closest('.item'); item.classList.toggle('open'); return; }
+    const del = e.target.closest('[data-del-item]');
+    if(del){
+      const id = del.dataset.delItem;
+      S.custom = S.custom.filter(c=>c.id!==id); delete S.done[id]; save(); renderAll(); toast('تم حذف العنصر','ok'); return;
+    }
+    const oi = e.target.closest('[data-open-item]');
+    if(oi){
+      S.filterCl = 'all'; save(); go('checklist');
+      setTimeout(()=>{
+        const el = document.querySelector('[data-item="'+oi.dataset.openItem+'"]');
+        if(el){ el.classList.add('open'); el.scrollIntoView({block:'center',behavior:'smooth'}); }
+      }, 60);
+      return;
+    }
+    const fcl = e.target.closest('[data-filter-cl]');
+    if(fcl){ S.filterCl = fcl.dataset.filterCl; save(); renderChecklist(); return; }
+    const flog = e.target.closest('[data-filter-log]');
+    if(flog){ S.filterLog = flog.dataset.filterLog; save(); renderLog(); return; }
+  });
+
+  // rail buttons get icons
+  const railIcons = {dash:'grid', breach:'shield', passwords:'key', checklist:'checklist', log:'history', about:'info'};
+  $$('.rail-btn').forEach(b=>{ b.innerHTML = svg(railIcons[b.dataset.nav]); b.dataset.painted='1'; });
+
+  $('#btnTheme').onclick = ()=>setTheme(S.theme==='light'?'dark':'light');
+  $('#btnSettings').onclick = openSettings;
+  $('#btnProfile').onclick = openProfile;
+
+  // breach view
+  $('#pwEye').onclick = ()=>{
+    const i = $('#pwCheck');
+    i.type = i.type==='password'?'text':'password';
+    $('#pwEye').innerHTML = svg(i.type==='password'?'eye':'eyeoff');
+  };
+  $('#btnCheckPw').onclick = ()=>checkPwField('#pwCheck','#pwResult',$('#btnCheckPw'));
+  $('#pwCheck').addEventListener('keydown', e=>{ if(e.key==='Enter') checkPwField('#pwCheck','#pwResult',$('#btnCheckPw')); });
+  $('#btnCheckEmail').onclick = ()=>checkEmail($('#btnCheckEmail'));
+  $('#emailCheck').addEventListener('keydown', e=>{ if(e.key==='Enter') checkEmail($('#btnCheckEmail')); });
+
+  // passwords view
+  $('#btnRegen').onclick = generate;
+  $('#genLen').addEventListener('input', e=>{ gen.len = +e.target.value; $('#genLenVal').textContent = gen.len; if(gen.mode==='random') generate(); });
+  ['optUpper','optLower','optDigits','optSymbols','optNoAmbig'].forEach(id=>{
+    $('#'+id).addEventListener('change', e=>{
+      const key = id.replace('opt','').toLowerCase();
+      gen[key] = e.target.checked;
+      if(gen.mode==='random') generate();
+    });
+  });
+  $('#btnGenPass').onclick = ()=>{
+    gen.mode = gen.mode==='passphrase'?'random':'passphrase';
+    $('#btnGenPass').innerHTML = svg('key')+' '+(gen.mode==='passphrase'?'كلمة سر عشوائية':'عبارة مرور');
+    generate();
+  };
+  $('#btnCopyGen').onclick = async ()=>{
+    if(!gen.value) return;
+    try{ await navigator.clipboard.writeText(gen.value); toast('تم النسخ','ok'); }
+    catch(e){ toast('النسخ مش متاح — انسخ يدوي','err'); }
+  };
+  $('#btnGenCheck').onclick = ()=>{
+    if(!gen.value) return;
+    $('#pwCheck').value = gen.value;
+    go('breach');
+    setTimeout(()=>checkPwField('#pwCheck','#pwResult',$('#btnCheckPw')), 200);
+  };
+  $('#pwEval').addEventListener('input', renderPasswords);
+  $('#pwEvalEye').onclick = ()=>{
+    const i = $('#pwEval');
+    i.type = i.type==='password'?'text':'password';
+    $('#pwEvalEye').innerHTML = svg(i.type==='password'?'eye':'eyeoff');
+  };
+  $('#btnEvalCheck').onclick = ()=>{
+    const v = $('#pwEval').value;
+    if(!v){ toast('اكتب كلمة السر الأول','err'); return; }
+    $('#pwCheck').value = v; $('#pwEval').value='';
+    go('breach');
+    setTimeout(()=>checkPwField('#pwCheck','#pwResult',$('#btnCheckPw')), 200);
+  };
+
+  // checklist
+  $('#btnAddItem').onclick = addItem;
+  const b2 = $('#btnAddItem2'); if(b2) b2.onclick = addItem;
+
+  // log
+  $('#btnClearLog').onclick = ()=>{
+    openModal(`<div class="modal-h"><h3>مسح السجل؟</h3></div>
+      <p class="hint">هيتم مسح ${S.log.length} حدث من السجل. القائمة والدرجة مش هيتأثروا.</p>
+      <div class="modal-foot"><button class="btn-danger" id="yesClear">امسح السجل</button><button class="btn-ghost" data-close="1">إلغاء</button></div>`);
+    $('#yesClear').onclick = ()=>{ S.log = []; save(); closeModal(); renderAll(); toast('تم مسح السجل','ok'); };
+  };
+  $('#btnExport').onclick = exportData;
+
+  // quick scan
+  $('#btnQuickScan').onclick = quickScan;
+
+  // modal esc
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+}
+
+/* ================= init ================= */
+function init(){
+  S = load();
+  document.documentElement.dataset.theme = S.theme || 'dark';
+  $('#btnTheme').innerHTML = svg(S.theme==='light'?'moon':'sun');
+  $('#btnTheme').dataset.painted='1';
+  $('#btnSettings').innerHTML = svg('settings'); $('#btnSettings').dataset.painted='1';
+  $('#btnProfile').innerHTML = svg('user'); $('#btnProfile').dataset.painted='1';
+  $('#brandMark').innerHTML = svg('shield');
+  $('#aboutMark').innerHTML = svg('shield');
+  $('#verTxt').textContent = 'v'+VERSION;
+  $('#btnCopyGen').innerHTML = svg('copy'); $('#btnCopyGen').dataset.painted='1';
+  $('#btnRegen').innerHTML = svg('refresh'); $('#btnRegen').dataset.painted='1';
+  $('#pwEye').innerHTML = svg('eye'); $('#pwEye').dataset.painted='1';
+  $('#pwEvalEye').innerHTML = svg('eye'); $('#pwEvalEye').dataset.painted='1';
+  bind();
+  paintIcons(document);
+  generate();
+  if(!S.history.length){
+    S.history.push({ts:Date.now(), score:scoreInfo().score});
+    save();
+  }
+  const hash = (location.hash||'').replace('#','');
+  go(VIEW_TITLES[hash]? hash : 'dash');
+  renderAll();
+  // first-run welcome
+  if(!S.log.length){
+    setTimeout(()=>toast('مرحبًا في KIRA Sentinel — اضغط «فحص سريع» تبدأ','info'), 700);
+  }
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
