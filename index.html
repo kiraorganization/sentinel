@@ -163,7 +163,7 @@ a{color:var(--purple-3);text-decoration:none;cursor:pointer}
 
 /* ---- violations summary ---- */
 .sev-list{display:flex;flex-direction:column;gap:7px}
-.sev-row{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line-2);width:100%;text-align:left;transition:.16s}
+.sev-row{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line-2);width:100%;text-align:left;transition:.16s}
 .sev-row:hover{border-color:var(--line);background:rgba(168,85,247,.07)}
 .sev-main{min-width:0;flex:1}
 .sev-top{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--txt-2)}
@@ -201,8 +201,8 @@ a{color:var(--purple-3);text-decoration:none;cursor:pointer}
 .chart-t .grow{flex:1}
 .chart-sel{font-size:9px;color:var(--txt-3);border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;display:inline-flex;align-items:center;gap:3px;font-weight:600}
 .chart-sel svg{width:10px;height:10px;color:var(--txt-3)}
-.chart-box{direction:ltr;width:100%;position:relative;overflow:hidden;min-height:126px;display:flex;align-items:flex-end}
-.chart-box svg{display:block;width:100%;height:auto;max-height:190px}
+.chart-box{direction:ltr;width:100%;position:relative;overflow:hidden;min-height:186px;display:flex;align-items:flex-end}
+.chart-box svg{display:block;width:100%;height:auto;max-height:250px}
 .legend{display:flex;flex-wrap:wrap;gap:9px;margin-top:5px;direction:ltr}
 .legend span{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:var(--txt-2);font-weight:600;direction:rtl}
 .legend i{width:6px;height:6px;border-radius:50%;display:inline-block}
@@ -221,7 +221,7 @@ a{color:var(--purple-3);text-decoration:none;cursor:pointer}
 
 /* donut */
 .donut-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 12px 6px}
-.donut{position:relative;width:104px;height:104px}
+.donut{position:relative;width:112px;height:112px}
 .donut svg{width:100%;height:100%;transform:rotate(-90deg)}
 .donut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;direction:rtl}
 .donut .c b{font-size:18px;font-weight:800;display:block;line-height:1}
@@ -1335,7 +1335,7 @@ function renderDash(){
   $('#miniLog').innerHTML = ml.length ? `<table class="mini-table">
     <thead><tr><th>الحدث</th><th>الوقت</th><th>الحالة</th></tr></thead>
     <tbody>${ml.map(l=>`<tr>
-      <td>${esc(l.title)}</td>
+      <td>${esc(LOG_TYPES[l.type]||l.title)}</td>
       <td class="time">${ago(l.ts).replace('من ','')}</td>
       <td><span class="badge ${l.result}">${badgeTxt(l.result)}</span></td>
     </tr>`).join('')}</tbody></table>`
@@ -1394,7 +1394,7 @@ function chartBars(){
   const maxVal = Math.max(4, ...data.flatMap(d=>d.values));
   const step = Math.max(1, Math.ceil(maxVal/4));
   const top = step*4;
-  const W=300,H=170, pl=20, pr=2, pt=8, pb=20;
+  const W=300,H=210, pl=20, pr=2, pt=10, pb=22;
   const gw=(W-pl-pr), gh=(H-pt-pb);
   const groupW = gw/data.length, barW = Math.min(10,(groupW-6)/4);
   let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="خطورة الأحداث">`;
@@ -1430,7 +1430,7 @@ function chartLine(){
     $('#legendLine').innerHTML='';
     return;
   }
-  const W=300,H=170, pl=20, pr=6, pt=10, pb=20;
+  const W=300,H=210, pl=20, pr=6, pt=12, pb=22;
   const gw=W-pl-pr, gh=H-pt-pb;
   const x = i => pl + (pts.length===1? gw/2 : (gw*i/(pts.length-1)));
   const y = v => pt + gh - (gh*(Math.max(0,Math.min(100,v))/100));
