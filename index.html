@@ -98,6 +98,7 @@ html,body{height:100%}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0;
+  display:flow-root;
   font-family:'Cairo','Segoe UI',system-ui,-apple-system,'Noto Sans Arabic',sans-serif;
   background:var(--bg);
   color:var(--txt);
@@ -139,8 +140,8 @@ a:hover{text-decoration:underline}
   grid-template-columns:74px minmax(0,1fr);
   gap:0;
   max-width:1560px;
-  margin:20px auto;
-  min-height:calc(100vh - 40px);
+  margin:14px auto;
+  min-height:calc(100vh - 28px);
   background:var(--win);
   border:1px solid var(--line);
   border-radius:26px;
@@ -231,7 +232,7 @@ a:hover{text-decoration:underline}
   box-shadow:0 14px 34px -26px rgba(0,0,0,.9);
   overflow:hidden;
 }
-.card-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.025),transparent)}
+.card-h{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.025),transparent)}
 .card-h .ci{width:16px;height:16px;color:var(--purple-3);flex:none}
 .card-h h3{margin:0;font-size:12.5px;font-weight:700;color:var(--txt);letter-spacing:.1px}
 .card-h .sub{font-size:11px;color:var(--txt-3);font-weight:500}
@@ -243,10 +244,10 @@ a:hover{text-decoration:underline}
 .card-b.tight{padding:8px}
 
 /* ---- score card ---- */
-.score-card{display:flex;flex-direction:column;align-items:center;gap:0;padding:12px 14px 12px}
-.gauge{position:relative;width:138px;height:138px;display:grid;place-items:center}
+.score-card{display:flex;flex-direction:column;align-items:center;gap:0;padding:10px 14px 10px}
+.gauge{position:relative;width:130px;height:130px;display:grid;place-items:center}
 .gauge svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 8px rgba(168,85,247,.35))}
-.gauge .val{font-size:34px;font-weight:800;line-height:1;letter-spacing:-1px;text-align:center}
+.gauge .val{font-size:32px;font-weight:800;line-height:1;letter-spacing:-1px;text-align:center}
 .gauge .val small{font-size:13px;font-weight:600;color:var(--txt-3)}
 .gauge .lbl{font-size:11px;color:var(--txt-2);margin-top:4px}
 .score-status{margin-top:6px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px}
@@ -283,7 +284,7 @@ a:hover{text-decoration:underline}
 .chart-t{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--txt-2);font-weight:700;margin-bottom:2px}
 .chart-t svg{width:13px;height:13px;color:var(--purple-3)}
 .chart-t .r{margin-inline-start:auto;font-size:10px;color:var(--txt-3);font-weight:600;display:flex;align-items:center;gap:3px}
-.chart-box{direction:ltr;width:100%;position:relative;min-height:120px;display:flex;align-items:flex-end}
+.chart-box{direction:ltr;width:100%;position:relative;min-height:120px;display:flex;align-items:flex-end;overflow:hidden}
 .chart-box svg{display:block;width:100%;height:auto;overflow:visible;max-height:196px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;direction:rtl}
 .legend span{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--txt-2);font-weight:600}
@@ -292,7 +293,7 @@ a:hover{text-decoration:underline}
 
 /* donut */
 .donut-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px}
-.donut{position:relative;width:106px;height:106px}
+.donut{position:relative;width:100px;height:100px}
 .donut svg{width:100%;height:100%;transform:rotate(-90deg)}
 .donut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
 .donut .c b{font-size:19px;font-weight:800;display:block;line-height:1}
@@ -304,7 +305,7 @@ a:hover{text-decoration:underline}
 .donut-empty{padding:26px 10px;text-align:center;color:var(--txt-3);font-size:11.5px}
 
 /* types list */
-.type-row{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line-2)}
+.type-row{display:flex;align-items:center;gap:8px;padding:5px 12px;border-bottom:1px solid var(--line-2)}
 .type-row:last-child{border-bottom:0}
 .type-row .tn{font-size:11px;color:var(--txt-2);font-weight:600}
 .type-row .tv{font-size:16px;font-weight:800;line-height:1.1}
@@ -515,7 +516,7 @@ a:hover{text-decoration:underline}
 .log-table td.t{color:var(--txt);font-weight:600}
 .log-table td.time{font-size:10.5px;color:var(--txt-3);white-space:nowrap}
 .log-table td.detail{font-size:10.5px;color:var(--txt-3);max-width:320px}
-.alert-row{display:flex;gap:9px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--line-2)}
+.alert-row{display:flex;gap:9px;align-items:flex-start;padding:7px 11px;border-bottom:1px solid var(--line-2)}
 .alert-row:last-child{border-bottom:0}
 .alert-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
 .alert-ico svg{width:14px;height:14px}
@@ -1496,7 +1497,7 @@ function renderDash(){
   chartBars(); chartLine(); chartDonut();
 
   // fixes
-  const fixes = info.items.filter(it=>!S.done[it.id]).sort((a,b)=>SEV[b.sev].w-SEV[a.sev].w).slice(0,5);
+  const fixes = info.items.filter(it=>!S.done[it.id]).sort((a,b)=>SEV[b.sev].w-SEV[a.sev].w).slice(0,4);
   $('#fixCount').textContent = info.items.filter(it=>!S.done[it.id]).length+' عنصر';
   $('#fixList').innerHTML = fixes.length ? fixes.map(it=>`
     <div class="fix-row">
@@ -1522,8 +1523,7 @@ function renderDash(){
       <div><div class="tn">${t.label}</div><div class="tv">${v}</div></div>
       <div class="tbadge"><span class="delta ${d.cls}" title="مقارنة بالأسبوع اللي فات">${d.txt}</span><button class="linkbtn" data-nav="${t.view}">عرض</button></div>
     </div>`;
-  }).join('') + `<div class="type-row"><div><div class="tn">تنبيهات نشطة</div><div class="tv">${alerts().length}</div></div>
-      <div class="tbadge"><span class="delta ${alerts().length?'up':'flat'}">${alerts().length?'محتاج انتباه':'تمام'}</span><button class="linkbtn" data-nav="log">عرض</button></div></div>`;
+  }).join('');
 
   // mini alerts
   const al = alerts().slice(0,2);
@@ -1882,7 +1882,7 @@ function quickScan(){
   logEvent('scan','فحص سريع', res, 'الدرجة '+info.score+'/100 · '+crit+' حرج · '+high+' عالي');
   save();
   renderAll();
-  const fixes = info.items.filter(it=>!S.done[it.id]).sort((a,b)=>SEV[b.sev].w-SEV[a.sev].w).slice(0,5);
+  const fixes = info.items.filter(it=>!S.done[it.id]).sort((a,b)=>SEV[b.sev].w-SEV[a.sev].w).slice(0,4);
   const st = scoreLabel(info.score);
   openModal(`
     <div class="modal-h"><h3>نتيجة الفحص السريع</h3><button class="modal-x" data-close="1">${svg('x')}</button></div>
