@@ -39,3 +39,5 @@ node build.mjs   # يدمج src/index.html + styles.css + app.js في dist/index
 ```bash
 python3 -m http.server 8000 --directory dist
 ```
+
+الموقع: https://kiraorganization.github.io/sentinel/
